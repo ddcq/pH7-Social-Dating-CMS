@@ -16,7 +16,9 @@ class AllowCors
     const ALLOW_CORS_HEADER_KEY = 'Access-Control-Allow-Headers';
     const ALLOW_CORS_ORIGIN_VALUE = '*';
     const ALLOW_CORS_METHOD_VALUE = 'GET, POST, PUT, DELETE, PATCH, OPTIONS';
-    const ALLOW_CORS_HEADER_VALUE = '';
+    const ALLOW_CORS_HEADER_VALUE = 'Authorization, Content-Type, X-Requested-With, Origin, Accept';
+    const ALLOW_CORS_CREDENTIALS_KEY = 'Access-Control-Allow-Credentials';
+    const ALLOW_CORS_CREDENTIALS_VALUE = 'true';
 
     /**
      * Initialize the Cross-Origin Resource Sharing (CORS) headers.
@@ -27,6 +29,8 @@ class AllowCors
     {
         $this->set(self::ALLOW_CORS_ORIGIN_KEY, self::ALLOW_CORS_ORIGIN_VALUE);
         $this->set(self::ALLOW_CORS_METHOD_KEY, self::ALLOW_CORS_METHOD_VALUE);
+        $this->set(self::ALLOW_CORS_HEADER_KEY, self::ALLOW_CORS_HEADER_VALUE);
+        $this->set(self::ALLOW_CORS_CREDENTIALS_KEY, self::ALLOW_CORS_CREDENTIALS_VALUE);
     }
 
     /**

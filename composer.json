@@ -69,6 +69,7 @@
     "fakerphp/faker": "^1.24",
     "geoip2/geoip2": "^3.3",
     "guzzlehttp/guzzle": "^7.4",
+    "league/oauth2-server": "^9.0",
     "ph-7/cute-link-names": "^2.0",
     "ph-7/datatype": "^1.0",
     "ph-7/html-to-text": "^2.0",
@@ -94,7 +95,9 @@
   },
   "autoload": {
     "psr-4": {
-      "PH7\\Cli\\": "_tools/cli"
+      "PH7\\Cli\\": "_tools/cli",
+      "PH7\\OAuth2\\Entity\\": "_protected/app/system/modules/oauth2/entities",
+      "PH7\\OAuth2\\Models\\": "_protected/app/system/modules/oauth2/models"
     }
   },
   "autoload-dev": {

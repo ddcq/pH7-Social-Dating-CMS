@@ -186,6 +186,26 @@
     <!-- END SYSTEM MODULES -->
 
 
+    <!-- BEGIN OAUTH2 MODULE -->
+
+    <!-- OAuth2 Authorization & Token Endpoints -->
+      <route url="oauth2/authorize" path="system/modules" module="oauth2" controller="main" action="authorize" />
+      <route url="oauth2/token" path="system/modules" module="oauth2" controller="main" action="token" />
+      <route url="oauth2/revoke" path="system/modules" module="oauth2" controller="main" action="revoke" />
+
+    <!-- OAuth2 API Endpoints (Resource Server) -->
+      <route url="oauth2/api/userinfo" path="system/modules" module="oauth2" controller="main" action="api" />
+      <route url="oauth2/user/me" path="system/modules" module="oauth2" controller="user" action="me" />
+      <route url="oauth2/user/update" path="system/modules" module="oauth2" controller="user" action="updateme" />
+      <route url="oauth2/user/([0-9]+)" path="system/modules" module="oauth2" controller="user" action="user" vars="profile_id" />
+      <route url="oauth2/users/?([a-z_]+)?/?([0-9]+)?/?([0-9]+)?" path="system/modules" module="oauth2" controller="user" action="users" vars="order,offset,limit" />
+
+    <!-- OAuth2 Health Check -->
+      <route url="oauth2/ping" path="system/modules" module="oauth2" controller="main" action="ping" />
+
+    <!-- END OAUTH2 MODULE -->
+
+
     <!-- BEGIN MODULES -->
 
     <!-- END MODULES -->
