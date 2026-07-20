@@ -1,7 +1,11 @@
-import { LitElement, html, css } from 'https://cdn.jsdelivr.net/gh/lit/dist@3/core/lit-core.min.js';
+import { LitElement, html } from 'https://cdn.jsdelivr.net/gh/lit/dist@3/core/lit-core.min.js';
 import '/_static/components/navbar.js';
 
 class HotOrNotPage extends LitElement {
+    createRenderRoot() {
+        return this;
+    }
+
     static properties = {
         candidate: { state: true },
         viewer: { state: true },
@@ -11,24 +15,6 @@ class HotOrNotPage extends LitElement {
         empty: { state: true },
         flash: { state: true },
     };
-
-    static styles = css`
-        :host { display: block; }
-        .candidate {
-            transition: transform .22s ease, opacity .22s ease;
-        }
-        .candidate.leave {
-            opacity: 0;
-            transform: translateX(-36px) rotate(-2deg);
-        }
-        .candidate.enter {
-            animation: cardIn .3s ease;
-        }
-        @keyframes cardIn {
-            from { opacity: 0; transform: translateX(36px) rotate(2deg); }
-            to   { opacity: 1; transform: translateX(0) rotate(0); }
-        }
-    `;
 
     constructor() {
         super();

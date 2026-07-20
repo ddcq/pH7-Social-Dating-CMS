@@ -49,3 +49,19 @@
     width: 40%;
     margin: 0 auto;
 }
+
+/* Candidate card enter/leave transition */
+.candidate {
+    transition: transform .22s ease, opacity .22s ease;
+}
+.candidate.leave {
+    opacity: 0;
+    transform: translateX(-36px) rotate(-2deg);
+}
+.candidate.enter {
+    animation: cardIn .3s ease;
+}
+@keyframes cardIn {
+    from { opacity: 0; transform: translateX(36px) rotate(2deg); }
+    to   { opacity: 1; transform: translateX(0) rotate(0); }
+}
