@@ -24,7 +24,8 @@ class MailPage extends LitElement {
         sendSuccess: { type: String },
         page: { type: Number },
         actionMsg: { type: String },
-        unreadCount: { type: Number }
+        unreadCount: { type: Number },
+        profile: { type: Object }
     };
 
     constructor() {
@@ -42,6 +43,8 @@ class MailPage extends LitElement {
         this.page = 1;
         this.actionMsg = '';
         this.unreadCount = 0;
+        this.profile = null;
+        this.loggingOut = false;
     }
 
     willUpdate(_changedProperties) {
@@ -59,9 +62,23 @@ class MailPage extends LitElement {
             this.tab = hash;
             this.page = 1;
         }
+        this.loadProfile();
         this.loadMessages();
         this.fetchUnreadCount();
         window.addEventListener('hashchange', () => this.onHashChange());
+    }
+
+    async loadProfile() {
+        try {
+            const resp = await fetch('/oauth2/user/profile', { credentials: 'same-origin' });
+            if (resp.status === 401) {
+                window.location.href = '/login';
+                return;
+            }
+            if (resp.ok) {
+                this.profile = await resp.json();
+            }
+        } catch (_) {}
     }
 
     onHashChange() {
@@ -263,6 +280,7 @@ class MailPage extends LitElement {
         return html`
             <app-navbar
                 username=${this._getUsername()}
+                ?loggingOut=${this.loggingOut}
                 unreadMessages=${this.unreadCount}
                 @logout=${this.handleLogout}>
             </app-navbar>
@@ -287,7 +305,7 @@ class MailPage extends LitElement {
     }
 
     _getUsername() {
-        return '';
+        return this.profile ? (this.profile.username || '') : '';
     }
 
     renderContent() {
