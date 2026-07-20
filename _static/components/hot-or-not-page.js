@@ -6,6 +6,13 @@ class HotOrNotPage extends LitElement {
         return this;
     }
 
+    willUpdate(_changedProperties) {
+        if (!this._cleared) {
+            this._cleared = true;
+            this.innerHTML = '';
+        }
+    }
+
     static properties = {
         candidate: { state: true },
         viewer: { state: true },
