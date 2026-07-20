@@ -26,15 +26,25 @@
             </div>
         </header>
 
-        <main class="flex-1 p-4 flex items-center justify-center">
-            <div class="card bg-base-100 shadow-xl border border-base-300 w-full max-w-sm">
-                <div class="card-body items-center text-center gap-4 p-6">
-                    <div class="skeleton skeleton-avatar-xl"></div>
-                    <div class="skeleton skeleton-text" style="width:60%"></div>
-                    <div class="skeleton skeleton-text-sm" style="width:40%"></div>
-                    <div class="flex gap-3 w-full mt-2">
-                        <div class="skeleton btn btn-lg flex-1"></div>
-                        <div class="skeleton btn btn-lg flex-1"></div>
+        <main class="flex-1 p-4">
+            <div class="container mx-auto max-w-2xl">
+                <div class="text-center mb-6">
+                    <h1 class="text-3xl font-bold flex items-center justify-center gap-2">
+                        <i class="fa fa-fire text-error"></i> Hot or Not
+                    </h1>
+                    <p class="opacity-60 text-sm mt-1">Vote on members and discover who's hottest. Your vote is anonymous.</p>
+                </div>
+
+                <div class="card bg-base-100 shadow-xl border border-base-300 overflow-hidden">
+                    <div class="skeleton w-full h-96 rounded-none"></div>
+                    <div class="card-body items-center text-center gap-3 p-6">
+                        <div class="skeleton skeleton-text" style="width:50%"></div>
+                        <div class="skeleton skeleton-text-sm" style="width:30%"></div>
+                        <div class="skeleton w-full h-3 rounded"></div>
+                        <div class="grid grid-cols-2 gap-3 w-full mt-2">
+                            <div class="skeleton btn btn-lg flex-1"></div>
+                            <div class="skeleton btn btn-lg flex-1"></div>
+                        </div>
                     </div>
                 </div>
             </div>
