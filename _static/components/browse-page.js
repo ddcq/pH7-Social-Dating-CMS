@@ -16,7 +16,8 @@ class BrowsePage extends LitElement {
         totalPages: { type: Number },
         currentPage: { type: Number },
         filters: { type: Object },
-        showFilters: { type: Boolean }
+        showFilters: { type: Boolean },
+        extraParams: { type: Object }
     };
 
     constructor() {
@@ -30,6 +31,7 @@ class BrowsePage extends LitElement {
         this.totalPages = 0;
         this.currentPage = 1;
         this.showFilters = false;
+        this.extraParams = {};
         this.filters = {
             keyword: '',
             sex: [],
@@ -61,8 +63,34 @@ class BrowsePage extends LitElement {
 
     connectedCallback() {
         super.connectedCallback();
+        this.initFiltersFromQuery();
         this.loadProfile();
         this.loadMembers();
+    }
+
+    initFiltersFromQuery() {
+        const p = new URLSearchParams(window.location.search);
+        const f = { ...this.filters };
+        if (p.get('keyword')) f.keyword = p.get('keyword');
+        const sex = p.getAll('sex[]');
+        if (sex.length) f.sex = sex;
+        if (p.get('min_age')) f.min_age = p.get('min_age');
+        if (p.get('max_age')) f.max_age = p.get('max_age');
+        if (p.get('country')) f.country = p.get('country');
+        if (p.get('city')) f.city = p.get('city');
+        if (p.get('online')) f.online = true;
+        if (p.get('avatar')) f.avatar = true;
+        if (p.get('order')) {
+            const inv = { joinDate: 'recent', views: 'views', rating: 'rating', username: 'username' };
+            f.sort = inv[p.get('order')] || 'recent';
+        }
+        this.filters = f;
+
+        // Extra params supported by the API but not shown in the UI (state, zip, height, weight)
+        this.extraParams = {};
+        ['state', 'zip_code', 'height', 'weight', 'match_sex'].forEach(k => {
+            if (p.get(k)) this.extraParams[k] = p.get(k);
+        });
     }
 
     async loadProfile() {
@@ -124,6 +152,9 @@ class BrowsePage extends LitElement {
         if (f.online) p.set('online', '1');
         if (f.avatar) p.set('avatar', '1');
         if (f.sort && f.sort !== 'recent') p.set('order', this.mapSort(f.sort));
+        for (const [k, v] of Object.entries(this.extraParams || {})) {
+            if (v) p.set(k, v);
+        }
         if (this.currentPage > 1) p.set('page', this.currentPage);
         const str = p.toString();
         return str ? '?' + str : '';

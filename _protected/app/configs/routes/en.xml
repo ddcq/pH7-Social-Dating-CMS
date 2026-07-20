@@ -41,6 +41,7 @@
 
     <!-- Cool Profile Page -->
       <route url="new-profile/([0-9]+)?" path="system/modules" module="cool-profile-page" controller="main" action="index" vars="profile_id" />
+      <!-- NOTE: /new-profile/* is now served as a static Lit SPA (see nginx-dev.conf). This PHP route is kept inert. -->
 
     <!-- Map (Country page) -->
       <route url="dating/([a-zA-Z0-9_-]+)/?([^/]+)?" path="system/modules" module="map" controller="country" action="index" vars="country,city" />
@@ -209,6 +210,11 @@
       <route url="oauth2/user/profile" path="system/modules" module="oauth2" controller="user" action="profile" />
       <route url="oauth2/user/update-profile" path="system/modules" module="oauth2" controller="user" action="updateProfile" />
       <route url="oauth2/user/update-avatar" path="system/modules" module="oauth2" controller="user" action="updateAvatar" />
+
+    <!-- OAuth2 Public Profile View API (session-based) -->
+      <route url="oauth2/user/view/([0-9]+)" path="system/modules" module="oauth2" controller="profileview" action="view" vars="id" />
+      <route url="oauth2/user/view/([0-9]+)/friend" path="system/modules" module="oauth2" controller="profileview" action="friend" vars="id" />
+      <route url="oauth2/user/view/([0-9]+)/like" path="system/modules" module="oauth2" controller="profileview" action="like" vars="id" />
 
     <!-- OAuth2 Browse (Meet People) API (session-based) -->
       <route url="oauth2/browse" path="system/modules" module="oauth2" controller="browse" action="index" />

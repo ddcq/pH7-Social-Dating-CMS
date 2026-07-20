@@ -7,6 +7,7 @@ class AppNavbar extends LitElement {
 
     static properties = {
         username: { type: String },
+        profileId: { type: Number },
         loggingOut: { type: Boolean },
         unreadMessages: { type: Number }
     };
@@ -14,13 +15,28 @@ class AppNavbar extends LitElement {
     constructor() {
         super();
         this.username = '';
+        this.profileId = 0;
         this.loggingOut = false;
         this.unreadMessages = 0;
+    }
+
+    connectedCallback() {
+        super.connectedCallback();
+        if (this.username) {
+            fetch('/oauth2/user/profile', { credentials: 'same-origin' })
+                .then(r => r.ok ? r.json() : null)
+                .then(d => { if (d && d.profile_id) this.profileId = d.profile_id; })
+                .catch(() => {});
+        }
     }
 
     handleLogout() {
         this.loggingOut = true;
         this.dispatchEvent(new CustomEvent('logout', { bubbles: true, composed: true }));
+    }
+
+    myProfileHref() {
+        return this.profileId ? '/new-profile/' + this.profileId : '/browse';
     }
 
     render() {
@@ -98,7 +114,7 @@ class AppNavbar extends LitElement {
                                     <!-- Account -->
                                     <li class="menu-title mt-1"><span>Account</span></li>
                                     <li><a href="/user/setting/index">Edit Profile</a></li>
-                                    <li><a href="/${this.username}/">See My Profile</a></li>
+                                    <li><a href="${this.myProfileHref()}">See My Profile</a></li>
                                     <li><a href="/user/avatar">Profile Photo</a></li>
                                     <li><a href="/user/add-album">Add Photos</a></li>
                                     <li><a href="/user/albums/${this.username}">My Photos</a></li>
@@ -220,7 +236,7 @@ class AppNavbar extends LitElement {
                                     </div>
                                     <ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-56 p-2 shadow-lg mt-1 -right-2 max-h-[70vh] overflow-y-auto">
                                         <li><a href="/user/setting/index">Edit Profile</a></li>
-                                        <li><a href="/${this.username}/">See My Profile</a></li>
+                                        <li><a href="${this.myProfileHref()}">See My Profile</a></li>
                                         <li><a href="/user/avatar">Profile Photo</a></li>
 
                                         <li class="menu-title"><span>Photos</span></li>

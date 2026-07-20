@@ -1,0 +1,22 @@
+body {
+    font-family: 'Open Sans', system-ui, sans-serif;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 0.8; }
+}
+
+.skeleton {
+    background: oklch(var(--b3));
+    border-radius: var(--rounded-box, 1rem);
+    animation: pulse 1.5s ease-in-out infinite;
+}
+
+.skeleton-text { height: 1rem; width: 60%; margin-bottom: 0.5rem; }
+
+.skeleton-text-sm { height: 0.875rem; width: 40%; margin-bottom: 0.375rem; }
+
+.skeleton-title { height: 1.5rem; width: 50%; margin-bottom: 0.75rem; }
+
+.skeleton-avatar-lg { width: 128px; height: 128px; border-radius: 9999px; }
