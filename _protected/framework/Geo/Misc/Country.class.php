@@ -27,6 +27,6 @@ class Country
      */
     public static function fixCode($sCountryCode)
     {
-        return str_ireplace(self::GB_COUNTRY_CODE, self::UK_COUNTRY_CODE, $sCountryCode);
+        return str_ireplace(self::GB_COUNTRY_CODE, self::UK_COUNTRY_CODE, (string) $sCountryCode);
     }
 }

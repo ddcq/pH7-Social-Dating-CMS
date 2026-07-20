@@ -299,7 +299,7 @@ final class FrontController
     public function _initializeDatabase()
     {
         $aDriverOptions = [
-            PDO::MYSQL_ATTR_INIT_COMMAND => 'SET NAMES ' . $this->oConfig->values['database']['charset']
+            \Pdo\Mysql::ATTR_INIT_COMMAND => 'SET NAMES ' . $this->oConfig->values['database']['charset']
         ];
 
         /* DSN */
