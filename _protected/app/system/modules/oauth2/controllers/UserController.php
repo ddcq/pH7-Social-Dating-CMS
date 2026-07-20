@@ -462,12 +462,63 @@ class UserController extends MainController
         ]);
     }
 
+    /**
+     * POST /oauth2/user/update-avatar
+     * Upload a new profile picture (multipart form-data with 'avatar' file field).
+     */
+    public function updateAvatar(): void
+    {
+        if (!UserCore::auth()) {
+            $this->jsonResponse(['status' => 'error', 'message' => 'Not authenticated'], StatusCode::UNAUTHORIZED);
+            return;
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->jsonResponse(['status' => 'error', 'message' => 'POST required'], StatusCode::METHOD_NOT_ALLOWED);
+            return;
+        }
+
+        if (!isset($_FILES['avatar']) || $_FILES['avatar']['error'] !== UPLOAD_ERR_OK) {
+            $this->jsonResponse(['status' => 'error', 'message' => 'No file uploaded or upload error'], StatusCode::BAD_REQUEST);
+            return;
+        }
+
+        $oSession = new \PH7\Framework\Session\Session;
+        $iProfileId = (int) $oSession->get('member_id');
+        $sUsername = $oSession->get('member_username');
+
+        $iApproved = isDebug() || \PH7\Framework\Mvc\Model\DbConfig::getSetting('avatarManualApproval') == 0 ? 1 : 0;
+
+        $oUserCore = new UserCore;
+        $bResult = $oUserCore->setAvatar($iProfileId, $sUsername, $_FILES['avatar']['tmp_name'], $iApproved);
+
+        if (!$bResult) {
+            $this->jsonResponse(
+                ['status' => 'error', 'message' => 'Failed to upload avatar. Check file type (JPG/PNG/GIF/WEBP).'],
+                StatusCode::BAD_REQUEST
+            );
+            return;
+        }
+
+        // Clear model cache to force fresh reads
+        $this->oUserModel->clearCache();
+
+        $oUser = $this->oUserModel->readProfile($iProfileId);
+        $sAvatarUrl = $this->getAvatarUrl($oUser);
+
+        $this->jsonResponse([
+            'status' => 'success',
+            'avatar_url' => $sAvatarUrl,
+            'approved' => (int) ($oUser->approvedAvatar ?? 0),
+        ]);
+    }
+
     private function getAvatarUrl(\stdClass $oUser): string
     {
         $sSex = strtolower($oUser->sex ?? 'visitor');
         $sUsername = $oUser->username ?? '';
 
-        if (!empty($oUser->avatar) && ($oUser->approvedAvatar ?? '0') === '1') {
+        if (!empty($oUser->avatar) && !empty($oUser->approvedAvatar)) {
             return PH7_URL_DATA_SYS_MOD . 'user/avatar/img/' . $sUsername . '/' . $oUser->avatar;
         }
 

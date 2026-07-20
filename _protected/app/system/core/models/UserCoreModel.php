@@ -1655,6 +1655,14 @@ class UserCoreModel extends Model
         unset($oDb);
     }
 
+    /**
+     * Clear the entire user model cache group.
+     */
+    public function clearCache(): void
+    {
+        (new \PH7\Framework\Cache\Cache)->start(static::CACHE_GROUP, null, 0)->clear();
+    }
+
     public function getUserWithAvatarOnlySql(): string
     {
         return ' AND avatar IS NOT NULL AND approvedAvatar = 1';
