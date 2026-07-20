@@ -201,8 +201,12 @@
       <route url="oauth2/user/([0-9]+)" path="system/modules" module="oauth2" controller="user" action="user" vars="profile_id" />
       <route url="oauth2/users/?([a-z_]+)?/?([0-9]+)?/?([0-9]+)?" path="system/modules" module="oauth2" controller="user" action="users" vars="order,offset,limit" />
 
-    <!-- OAuth2 Session Login (web/mobile) -->
+    <!-- OAuth2 Session Login / Logout (web/mobile) -->
       <route url="oauth2/login" path="system/modules" module="oauth2" controller="main" action="login" />
+      <route url="oauth2/logout" path="system/modules" module="oauth2" controller="main" action="logout" />
+
+    <!-- OAuth2 Session-based Profile Data (no Bearer token needed) -->
+      <route url="oauth2/user/profile" path="system/modules" module="oauth2" controller="user" action="profile" />
 
     <!-- OAuth2 Health Check -->
       <route url="oauth2/ping" path="system/modules" module="oauth2" controller="main" action="ping" />

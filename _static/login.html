@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dim">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,7 +13,7 @@
 <body class="min-h-screen bg-base-200 flex flex-col">
 
     <!-- Header -->
-    <header class="bg-white shadow-sm border-b border-base-300">
+    <header class="bg-base-100 shadow-sm border-b border-base-300">
         <div class="container mx-auto px-4 py-3 flex items-center justify-between">
             <a href="/" class="flex items-center gap-2 text-primary font-bold text-xl">
                 <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -38,7 +38,7 @@
 
             <!-- Right: Login card -->
             <div class="lg:col-span-3 w-full">
-                <div class="card bg-white shadow-xl border border-base-300">
+                <div class="card bg-base-100 shadow-xl border border-base-300">
                     <div class="card-body p-8">
                         <h2 class="card-title text-2xl mb-2">Sign In</h2>
                         <p class="text-base-content/60 mb-6">Enter your credentials to access your account</p>
@@ -116,7 +116,7 @@
     </main>
 
     <!-- Footer -->
-    <footer class="footer footer-center p-4 text-base-content/50 text-sm border-t border-base-300 bg-white">
+    <footer class="footer footer-center p-4 text-base-content/50 text-sm border-t border-base-300 bg-base-100">
         <div>
             <p>&copy; 2026 pH7CMS. All rights reserved.</p>
         </div>
@@ -172,7 +172,7 @@
                 if (resp.ok && data.status !== 'failed') {
                     alertSuccess.classList.remove('hidden');
                     setTimeout(function() {
-                        window.location.href = '/account';
+                        window.location.href = '/profile';
                     }, 800);
                 } else {
                     showError(data.msg || data.message || 'Invalid email or password.');

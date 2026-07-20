@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dim">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - pH7CMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.14/dist/full.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Open Sans', system-ui, sans-serif; }
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 0.8; }
+        }
+        .skeleton {
+            background: oklch(var(--b3));
+            border-radius: var(--rounded-box, 1rem);
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        .skeleton-text { height: 1rem; width: 60%; margin-bottom: 0.5rem; }
+        .skeleton-text-sm { height: 0.875rem; width: 40%; margin-bottom: 0.375rem; }
+        .skeleton-title { height: 1.5rem; width: 50%; margin-bottom: 0.75rem; }
+        .skeleton-avatar { width: 150px; height: 150px; border-radius: 9999px; }
+    </style>
+</head>
+<body class="min-h-screen bg-base-200 flex flex-col">
+    <profile-page></profile-page>
+
+    <footer class="footer footer-center p-4 text-base-content/50 text-sm border-t border-base-300 bg-base-100">
+        <div>
+            <p>&copy; 2026 pH7CMS. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script type="module">
+    import { LitElement, html } from 'https://cdn.jsdelivr.net/npm/lit@3/+esm';
+
+    class ProfilePage extends LitElement {
+        createRenderRoot() {
+            return this;
+        }
+
+        static properties = {
+            loading: { type: Boolean },
+            error: { type: String },
+            profile: { type: Object },
+            loggingOut: { type: Boolean }
+        };
+
+        constructor() {
+            super();
+            this.loading = true;
+            this.error = '';
+            this.profile = null;
+            this.loggingOut = false;
+
+            this.SEX_LABELS = { male: 'Man', female: 'Woman', couple: 'Couple' };
+        }
+
+        connectedCallback() {
+            super.connectedCallback();
+            this.loadProfile();
+        }
+
+        async loadProfile() {
+            try {
+                const resp = await fetch('/oauth2/user/profile', {
+                    credentials: 'same-origin'
+                });
+
+                if (resp.status === 401) {
+                    window.location.href = '/login';
+                    return;
+                }
+
+                if (!resp.ok) {
+                    const data = await resp.json().catch(() => ({}));
+                    this.error = data.message || 'Failed to load profile.';
+                    this.loading = false;
+                    return;
+                }
+
+                this.profile = await resp.json();
+                this.loading = false;
+
+            } catch (err) {
+                this.error = 'Network error. Please try again.';
+                this.loading = false;
+            }
+        }
+
+        async handleLogout() {
+            this.loggingOut = true;
+            try {
+                await fetch('/oauth2/logout', { method: 'POST', credentials: 'same-origin' });
+            } catch (_) {}
+            window.location.href = '/login';
+        }
+
+        formatDate(dateStr) {
+            try {
+                const d = new Date(dateStr);
+                return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+            } catch (_) {
+                return dateStr || '';
+            }
+        }
+
+        timeAgo(dateStr) {
+            try {
+                const now = new Date();
+                const d = new Date(dateStr);
+                const diff = Math.floor((now - d) / 1000);
+                if (diff < 60) return 'just now';
+                if (diff < 3600) return Math.floor(diff / 60) + ' min ago';
+                if (diff < 86400) return Math.floor(diff / 3600) + 'h ago';
+                if (diff < 2592000) return Math.floor(diff / 86400) + 'd ago';
+                return this.formatDate(dateStr);
+            } catch (_) {
+                return dateStr || '';
+            }
+        }
+
+        render() {
+            return html`
+                <header class="bg-base-100 shadow-sm border-b border-base-300">
+                    <div class="container mx-auto px-4 py-3 flex items-center justify-between">
+                        <a href="/" class="flex items-center gap-2 text-primary font-bold text-xl">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                            </svg>
+                            pH7CMS
+                        </a>
+                        <div class="flex items-center gap-3">
+                            ${this.profile ? html`
+                                <span class="text-sm text-base-content/60">@${this.profile.username}</span>
+                                <button @click=${this.handleLogout} ?disabled=${this.loggingOut}
+                                    class="btn btn-ghost btn-sm">
+                                    ${this.loggingOut ? 'Logging out...' : 'Logout'}
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                </header>
+
+                <main class="flex-1 flex justify-center p-4">
+                    <div class="w-full max-w-3xl">
+                        <div class="card bg-base-100 shadow-xl border border-base-300">
+                            <div class="card-body p-8">
+                                ${this.renderContent()}
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            `;
+        }
+
+        renderContent() {
+            if (this.loading) return this.renderSkeleton();
+            if (this.error) return this.renderError();
+            return this.renderProfile();
+        }
+
+        renderSkeleton() {
+            return html`
+                <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6">
+                    <div class="skeleton skeleton-avatar shrink-0"></div>
+                    <div class="flex-1 w-full">
+                        <div class="skeleton skeleton-title"></div>
+                        <div class="skeleton skeleton-text"></div>
+                        <div class="skeleton skeleton-text-sm"></div>
+                        <div class="skeleton skeleton-text-sm"></div>
+                    </div>
+                </div>
+                <div class="divider"></div>
+                <div class="space-y-2">
+                    <div class="skeleton skeleton-title" style="width:30%"></div>
+                    <div class="skeleton skeleton-text"></div>
+                    <div class="skeleton skeleton-text"></div>
+                    <div class="skeleton skeleton-text-sm" style="width:50%"></div>
+                </div>
+                <div class="divider"></div>
+                <div class="flex gap-4">
+                    <div class="skeleton skeleton-text-sm" style="width:25%"></div>
+                    <div class="skeleton skeleton-text-sm" style="width:30%"></div>
+                </div>
+            `;
+        }
+
+        renderError() {
+            return html`
+                <div class="text-center py-8">
+                    <div class="text-5xl mb-4">😕</div>
+                    <p class="text-base-content/60 mb-4">${this.error}</p>
+                    <a href="/login" class="btn btn-primary">Go to Login</a>
+                </div>
+            `;
+        }
+
+        renderProfile() {
+            const p = this.profile;
+            const sexLabel = this.SEX_LABELS[p.sex] || p.sex || '';
+            const sexAgeParts = [];
+            if (sexLabel) sexAgeParts.push(sexLabel);
+            if (p.age > 0) sexAgeParts.push(p.age + ' yrs');
+            const fullname = [p.first_name, p.last_name].filter(Boolean).join(' ') || p.username;
+            const loc = [p.city, p.country].filter(Boolean).join(', ');
+
+            return html`
+                <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6">
+                    <div class="avatar shrink-0">
+                        <div class="w-36 h-36 rounded-full ring ring-primary ring-offset-2 ring-offset-base-100">
+                            <img src="${p.avatar_url}" alt="${p.username}'s avatar" @error=${(e) => e.target.src = ''}>
+                        </div>
+                    </div>
+                    <div class="flex-1 text-center sm:text-left">
+                        <h1 class="text-2xl font-bold">@${p.username}</h1>
+                        <p class="text-lg text-base-content/70 mt-1">${fullname}</p>
+                        <div class="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-base-content/60 text-sm">
+                            <span>${sexAgeParts.join(', ')}</span>
+                            ${loc ? html`<span>📍 ${loc}</span>` : ''}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="divider"></div>
+
+                <div>
+                    <h2 class="text-lg font-semibold mb-2">About Me</h2>
+                    <p class="text-base-content/70 whitespace-pre-wrap">${p.description || 'No description yet.'}</p>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="flex flex-wrap gap-x-6 gap-y-2 text-sm text-base-content/50">
+                    <span>📅 Member since ${this.formatDate(p.join_date)}</span>
+                    <span>⏱ Last active ${this.timeAgo(p.last_activity)}</span>
+                </div>
+            `;
+        }
+    }
+
+    customElements.define('profile-page', ProfilePage);
+    </script>
+</body>
+</html>

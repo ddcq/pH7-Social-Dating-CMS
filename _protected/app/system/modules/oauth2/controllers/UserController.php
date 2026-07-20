@@ -312,6 +312,73 @@ class UserController extends MainController
         ]);
     }
 
+    /**
+     * GET /oauth2/user/profile
+     * Get current authenticated user profile via session (no Bearer token needed).
+     */
+    public function profile(): void
+    {
+        if (!UserCore::auth()) {
+            $this->jsonResponse(['status' => 'error', 'message' => 'Not authenticated'], StatusCode::UNAUTHORIZED);
+            return;
+        }
+
+        $oSession = new \PH7\Framework\Session\Session;
+        $iProfileId = (int) $oSession->get('member_id');
+
+        $oUser = $this->oUserModel->readProfile($iProfileId);
+
+        if (empty($oUser->profileId)) {
+            $this->jsonResponse(['status' => 'error', 'message' => 'User not found'], StatusCode::NOT_FOUND);
+            return;
+        }
+
+        // Calculate age from birth date
+        $iAge = 0;
+        if (!empty($oUser->birthDate)) {
+            $oBirth = new \DateTime($oUser->birthDate);
+            $oNow = new \DateTime;
+            $iAge = (int) $oBirth->diff($oNow)->y;
+        }
+
+        // Construct avatar URL
+        $sAvatarUrl = $this->getAvatarUrl($oUser);
+
+        $this->jsonResponse([
+            'profile_id' => (int) $oUser->profileId,
+            'username' => $oUser->username,
+            'email' => $oUser->email,
+            'first_name' => $oUser->firstName ?? '',
+            'last_name' => $oUser->lastName ?? '',
+            'sex' => $oUser->sex ?? '',
+            'match_sex' => $oUser->matchSex ?? '',
+            'birth_date' => $oUser->birthDate ?? '',
+            'age' => $iAge,
+            'avatar_url' => $sAvatarUrl,
+            'country' => $oUser->country ?? '',
+            'city' => $oUser->city ?? '',
+            'description' => $oUser->description ?? '',
+            'join_date' => $oUser->joinDate ?? '',
+            'last_activity' => $oUser->lastActivity ?? '',
+        ]);
+    }
+
+    private function getAvatarUrl(\stdClass $oUser): string
+    {
+        $sSex = strtolower($oUser->sex ?? 'visitor');
+        $sUsername = $oUser->username ?? '';
+
+        if (!empty($oUser->avatar) && ($oUser->approvedAvatar ?? '0') === '1') {
+            return PH7_URL_DATA_SYS_MOD . 'user/avatar/img/' . $sUsername . '/' . $oUser->avatar;
+        }
+
+        if (!\PH7\GenderTypeUserCore::isGenderValid($sSex)) {
+            $sSex = 'visitor';
+        }
+
+        return PH7_URL_ROOT . 'templates/themes/base/img/icon/' . $sSex . '_no_picture-150.svg';
+    }
+
     private function validateTokenAndGetUserId(): string
     {
         $oServer = OAuth2ServerFactory::getResourceServer();

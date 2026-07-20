@@ -261,6 +261,36 @@ class MainController extends Controller
     }
 
     /**
+     * POST /oauth2/logout
+     * Destroy the current session and log out the user.
+     */
+    public function logout(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->jsonResponse(['status' => 'error', 'message' => 'POST required'], StatusCode::METHOD_NOT_ALLOWED);
+            return;
+        }
+
+        $oSession = new \PH7\Framework\Session\Session;
+
+        // Remove all user session data
+        $oSession->remove('member_id');
+        $oSession->remove('member_email');
+        $oSession->remove('member_username');
+        $oSession->remove('member_first_name');
+        $oSession->remove('member_sex');
+        $oSession->remove('member_group_id');
+        $oSession->remove('member_ip');
+        $oSession->remove('member_http_user_agent');
+        $oSession->remove('member_token');
+
+        // Regenerate session ID
+        $oSession->regenerateId();
+
+        $this->jsonResponse(['status' => 'success', 'msg' => 'Logged out successfully.']);
+    }
+
+    /**
      * Health check for OAuth2 module.
      */
     public function ping(): void
