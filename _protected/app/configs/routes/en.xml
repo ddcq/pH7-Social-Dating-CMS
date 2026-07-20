@@ -219,6 +219,10 @@
     <!-- OAuth2 Browse (Meet People) API (session-based) -->
       <route url="oauth2/browse" path="system/modules" module="oauth2" controller="browse" action="index" />
 
+    <!-- OAuth2 Hot or Not API (session-based) -->
+      <route url="oauth2/hotornot" path="system/modules" module="oauth2" controller="hotornot" action="browse" />
+      <route url="oauth2/hotornot/vote" path="system/modules" module="oauth2" controller="hotornot" action="vote" />
+
     <!-- OAuth2 Mail API (session-based) -->
       <route url="oauth2/mail/inbox" path="system/modules" module="oauth2" controller="mail" action="inbox" />
       <route url="oauth2/mail/outbox" path="system/modules" module="oauth2" controller="mail" action="outbox" />
