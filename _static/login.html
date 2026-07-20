@@ -5,45 +5,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sign In - pH7CMS</title>
     <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.14/dist/full.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        body { font-family: 'Open Sans', system-ui, sans-serif; }
-    </style>
+    <link rel="stylesheet" href="/_static/css/auth.css">
 </head>
 <body class="min-h-screen bg-base-200 flex flex-col">
 
-    <!-- Header -->
-    <header class="bg-base-100 shadow-sm border-b border-base-300">
-        <div class="container mx-auto px-4 py-3 flex items-center justify-between">
-            <a href="/" class="flex items-center gap-2 text-primary font-bold text-xl">
-                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
-                </svg>
-                pH7CMS
-            </a>
-        </div>
-    </header>
+    <app-navbar></app-navbar>
 
-    <!-- Main content -->
     <main class="flex-1 flex items-center justify-center p-4">
         <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-5 gap-8 items-center">
 
-            <!-- Left: Branding (hidden on mobile) -->
             <div class="hidden lg:flex lg:col-span-2 flex-col items-center text-center space-y-4">
                 <div class="text-6xl">❤️</div>
                 <h1 class="text-3xl font-bold text-primary">Welcome Back</h1>
                 <p class="text-base-content/70">Sign in to continue to your account and meet new people.</p>
             </div>
 
-            <!-- Right: Login card -->
             <div class="lg:col-span-3 w-full">
                 <div class="card bg-base-100 shadow-xl border border-base-300">
                     <div class="card-body p-8">
                         <h2 class="card-title text-2xl mb-2">Sign In</h2>
                         <p class="text-base-content/60 mb-6">Enter your credentials to access your account</p>
 
-                        <!-- Error alert -->
                         <div id="alert-error" class="hidden alert alert-error mb-4">
                             <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -52,7 +36,6 @@
                             <span id="alert-error-text"></span>
                         </div>
 
-                        <!-- Success alert -->
                         <div id="alert-success" class="hidden alert alert-success mb-4">
                             <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -62,7 +45,6 @@
                         </div>
 
                         <form id="loginForm" class="space-y-5">
-                            <!-- Email -->
                             <div class="form-control">
                                 <label class="label" for="email">
                                     <span class="label-text font-medium">Email</span>
@@ -71,7 +53,6 @@
                                     class="input input-bordered w-full focus:input-primary" required>
                             </div>
 
-                            <!-- Password -->
                             <div class="form-control">
                                 <label class="label" for="password">
                                     <span class="label-text font-medium">Password</span>
@@ -80,7 +61,6 @@
                                     class="input input-bordered w-full focus:input-primary" required>
                             </div>
 
-                            <!-- Remember me + Forgot password -->
                             <div class="flex items-center justify-between">
                                 <label class="label cursor-pointer gap-2">
                                     <input type="checkbox" id="remember" class="checkbox checkbox-primary checkbox-sm">
@@ -89,23 +69,19 @@
                                 <a href="/forgot/user" class="link link-primary text-sm">Forgot password?</a>
                             </div>
 
-                            <!-- Submit -->
                             <button type="submit" id="submitBtn" class="btn btn-primary w-full">
                                 <span id="btn-text">Login</span>
                                 <span id="btn-loading" class="hidden loading loading-spinner loading-sm"></span>
                             </button>
                         </form>
 
-                        <!-- Divider -->
                         <div class="divider">OR</div>
 
-                        <!-- Sign up link -->
                         <p class="text-center text-base-content/60">
                             Not registered yet?<br>
                             <a href="/signup" class="link link-primary font-semibold">Join Us Today!</a>
                         </p>
 
-                        <!-- Resend activation -->
                         <p class="text-center text-sm mt-2">
                             <a href="/resend-activation" class="link link-secondary text-xs">Resend activation email</a>
                         </p>
@@ -115,75 +91,12 @@
         </div>
     </main>
 
-    <!-- Footer -->
     <footer class="footer footer-center p-4 text-base-content/50 text-sm border-t border-base-300 bg-base-100">
         <div>
             <p>&copy; 2026 pH7CMS. All rights reserved.</p>
         </div>
     </footer>
 
-    <script>
-    (function() {
-        const form = document.getElementById('loginForm');
-        const emailInput = document.getElementById('email');
-        const passwordInput = document.getElementById('password');
-        const rememberInput = document.getElementById('remember');
-        const submitBtn = document.getElementById('submitBtn');
-        const btnText = document.getElementById('btn-text');
-        const btnLoading = document.getElementById('btn-loading');
-        const alertError = document.getElementById('alert-error');
-        const alertErrorText = document.getElementById('alert-error-text');
-        const alertSuccess = document.getElementById('alert-success');
-
-        function setLoading(loading) {
-            submitBtn.disabled = loading;
-            btnText.classList.toggle('hidden', loading);
-            btnLoading.classList.toggle('hidden', !loading);
-        }
-
-        function showError(msg) {
-            alertErrorText.textContent = msg;
-            alertError.classList.remove('hidden');
-            alertSuccess.classList.add('hidden');
-        }
-
-        function hideAlerts() {
-            alertError.classList.add('hidden');
-            alertSuccess.classList.add('hidden');
-        }
-
-        form.addEventListener('submit', async function(e) {
-            e.preventDefault();
-            hideAlerts();
-            setLoading(true);
-
-            try {
-                const resp = await fetch('/oauth2/login', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        email: emailInput.value.trim(),
-                        password: passwordInput.value
-                    })
-                });
-
-                const data = await resp.json();
-
-                if (resp.ok && data.status !== 'failed') {
-                    alertSuccess.classList.remove('hidden');
-                    setTimeout(function() {
-                        window.location.href = '/profile';
-                    }, 800);
-                } else {
-                    showError(data.msg || data.message || 'Invalid email or password.');
-                    setLoading(false);
-                }
-            } catch (err) {
-                showError('Network error. Please try again.');
-                setLoading(false);
-            }
-        });
-    })();
-    </script>
+    <script type="module" src="/_static/components/login.js"></script>
 </body>
 </html>
