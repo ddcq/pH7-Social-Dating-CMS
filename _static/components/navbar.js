@@ -90,11 +90,10 @@ class AppNavbar extends LitElement {
 
                                     <!-- Messages -->
                                     <li class="menu-title mt-1"><span>Messages</span></li>
-                                    <li><a href="/mail/compose">Compose</a></li>
+                                    <li><a href="/mail#compose">Compose</a></li>
                                     <li><a href="/mail">Inbox${this.unreadMessages > 0 ? ` (${this.unreadMessages})` : ''}</a></li>
-                                    <li><a href="/mail/outbox">Sent</a></li>
-                                    <li><a href="/mail/trash">Trash</a></li>
-                                    <li><a href="/mail/main/search">Search</a></li>
+                                    <li><a href="/mail#outbox">Sent</a></li>
+                                    <li><a href="/mail#trash">Trash</a></li>
 
                                     <!-- Account -->
                                     <li class="menu-title mt-1"><span>Account</span></li>
@@ -206,11 +205,10 @@ class AppNavbar extends LitElement {
                                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                                     </div>
                                     <ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-48 p-2 shadow-lg mt-1">
-                                        <li><a href="/mail/compose">Compose</a></li>
+                                        <li><a href="/mail#compose">Compose</a></li>
                                         <li><a href="/mail">Inbox</a></li>
-                                        <li><a href="/mail/outbox">Sent</a></li>
-                                        <li><a href="/mail/trash">Trash</a></li>
-                                        <li><a href="/mail/main/search">Search</a></li>
+                                        <li><a href="/mail#outbox">Sent</a></li>
+                                        <li><a href="/mail#trash">Trash</a></li>
                                     </ul>
                                 </div>
 

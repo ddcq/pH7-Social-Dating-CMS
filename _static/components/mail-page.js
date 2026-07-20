@@ -53,8 +53,27 @@ class MailPage extends LitElement {
 
     connectedCallback() {
         super.connectedCallback();
+        const hash = (window.location.hash || '').replace('#', '');
+        const validTabs = [TAB_INBOX, TAB_OUTBOX, TAB_TRASH, TAB_COMPOSE];
+        if (validTabs.includes(hash)) {
+            this.tab = hash;
+            this.page = 1;
+        }
         this.loadMessages();
         this.fetchUnreadCount();
+        window.addEventListener('hashchange', () => this.onHashChange());
+    }
+
+    onHashChange() {
+        const hash = (window.location.hash || '').replace('#', '');
+        const validTabs = [TAB_INBOX, TAB_OUTBOX, TAB_TRASH, TAB_COMPOSE];
+        const newTab = validTabs.includes(hash) ? hash : TAB_INBOX;
+        if (newTab !== this.tab) {
+            this.tab = newTab;
+            this.page = 1;
+            this.selectedMsg = null;
+            this.loadMessages();
+        }
     }
 
     async fetchUnreadCount() {
@@ -107,6 +126,9 @@ class MailPage extends LitElement {
         this.page = 1;
         this.selectedMsg = null;
         this.actionMsg = '';
+        if (window.location.hash !== '#' + tab) {
+            window.location.hash = tab;
+        }
         if (tab === TAB_COMPOSE) {
             this.composeForm = { recipient: '', title: '', message: '' };
             this.sendSuccess = '';
