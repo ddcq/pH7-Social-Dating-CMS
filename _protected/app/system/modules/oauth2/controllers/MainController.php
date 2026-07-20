@@ -207,6 +207,60 @@ class MainController extends Controller
     }
 
     /**
+     * Session-based login for web/mobile clients.
+     * POST: Authenticate user and create a session
+     */
+    public function login(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->jsonResponse(['status' => 'error', 'message' => 'POST required'], StatusCode::METHOD_NOT_ALLOWED);
+            return;
+        }
+
+        $sBody = file_get_contents('php://input');
+        $aData = json_decode($sBody, true) ?? [];
+        $sEmail = $aData['email'] ?? '';
+        $sPassword = $aData['password'] ?? '';
+
+        if (empty($sEmail) || empty($sPassword)) {
+            $this->jsonResponse(['status' => 'failed', 'msg' => 'Email and password are required.'], StatusCode::BAD_REQUEST);
+            return;
+        }
+
+        $oUserModel = new UserCoreModel;
+
+        if ($oUserModel->login($sEmail, $sPassword) !== true) {
+            $this->jsonResponse(['status' => 'failed', 'msg' => 'Invalid email or password.'], StatusCode::UNAUTHORIZED);
+            return;
+        }
+
+        $iUserId = $oUserModel->getId($sEmail);
+        $oUserData = $oUserModel->readProfile($iUserId);
+
+        if (empty($oUserData->profileId)) {
+            $this->jsonResponse(['status' => 'failed', 'msg' => 'User profile not found.'], StatusCode::NOT_FOUND);
+            return;
+        }
+
+        if (empty($oUserData->firstName)) {
+            $oUserData->firstName = '';
+        }
+
+        $oUser = new UserCore;
+        $oSession = new \PH7\Framework\Session\Session;
+        $oSecurity = new \PH7\Framework\Mvc\Model\Security;
+
+        $oUser->setAuth($oUserData, $oUserModel, $oSession, $oSecurity);
+
+        $this->jsonResponse([
+            'status' => 'success',
+            'msg' => 'Login successful.',
+            'profile_id' => (int) $oUserData->profileId,
+            'username' => $oUserData->username,
+        ]);
+    }
+
+    /**
      * Health check for OAuth2 module.
      */
     public function ping(): void
