@@ -52,7 +52,7 @@ class AppNavbar extends LitElement {
 
                                     <!-- People -->
                                     <li class="menu-title mt-1"><span>People</span></li>
-                                    <li><a href="/meet-people">Browse</a></li>
+                                        <li><a href="/browse">Browse</a></li>
                                     <li><a href="/search-people">Search</a></li>
                                     <li><a href="/quick-search-people">Quick Search</a></li>
                                     <li><a href="/advanced-search-people">Advanced Search</a></li>
@@ -128,7 +128,7 @@ class AppNavbar extends LitElement {
                                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                                     </div>
                                     <ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-52 p-2 shadow-lg mt-1">
-                                        <li><a href="/meet-people">Browse</a></li>
+                                    <li><a href="/browse">Browse</a></li>
                                         <li class="menu-title"><span>Search</span></li>
                                         <li><a href="/quick-search-people">Quick Search</a></li>
                                         <li><a href="/advanced-search-people">Advanced Search</a></li>

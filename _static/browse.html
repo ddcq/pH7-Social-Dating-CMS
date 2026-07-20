@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dim">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meet People - ddSeekYou</title>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.14/dist/full.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/_static/css/browse.css">
+</head>
+<body class="min-h-screen bg-base-200 flex flex-col">
+    <browse-page>
+        <!-- Pre-rendered skeleton -- visible before JS loads -->
+        <header class="bg-base-100 shadow-sm border-b border-base-300">
+            <div class="navbar container mx-auto px-4 min-h-0">
+                <div class="navbar-start">
+                    <a href="/" class="flex items-center gap-2 text-primary font-bold text-xl py-2">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                        </svg>
+                        ddSeekYou
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 p-4">
+            <div class="container mx-auto">
+                <div class="skeleton skeleton-filters mb-6"></div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                    <div class="card bg-base-100 shadow-xl border border-base-300">
+                        <div class="card-body items-center text-center p-4 gap-2">
+                            <div class="skeleton skeleton-avatar-lg"></div>
+                            <div class="skeleton skeleton-text-sm" style="width:70%"></div>
+                            <div class="skeleton skeleton-text-sm" style="width:50%"></div>
+                        </div>
+                    </div>
+                    <div class="card bg-base-100 shadow-xl border border-base-300">
+                        <div class="card-body items-center text-center p-4 gap-2">
+                            <div class="skeleton skeleton-avatar-lg"></div>
+                            <div class="skeleton skeleton-text-sm" style="width:70%"></div>
+                            <div class="skeleton skeleton-text-sm" style="width:50%"></div>
+                        </div>
+                    </div>
+                    <div class="card bg-base-100 shadow-xl border border-base-300">
+                        <div class="card-body items-center text-center p-4 gap-2">
+                            <div class="skeleton skeleton-avatar-lg"></div>
+                            <div class="skeleton skeleton-text-sm" style="width:70%"></div>
+                            <div class="skeleton skeleton-text-sm" style="width:50%"></div>
+                        </div>
+                    </div>
+                    <div class="card bg-base-100 shadow-xl border border-base-300">
+                        <div class="card-body items-center text-center p-4 gap-2">
+                            <div class="skeleton skeleton-avatar-lg"></div>
+                            <div class="skeleton skeleton-text-sm" style="width:70%"></div>
+                            <div class="skeleton skeleton-text-sm" style="width:50%"></div>
+                        </div>
+                    </div>
+                    <div class="card bg-base-100 shadow-xl border border-base-300">
+                        <div class="card-body items-center text-center p-4 gap-2">
+                            <div class="skeleton skeleton-avatar-lg"></div>
+                            <div class="skeleton skeleton-text-sm" style="width:70%"></div>
+                            <div class="skeleton skeleton-text-sm" style="width:50%"></div>
+                        </div>
+                    </div>
+                    <div class="card bg-base-100 shadow-xl border border-base-300">
+                        <div class="card-body items-center text-center p-4 gap-2">
+                            <div class="skeleton skeleton-avatar-lg"></div>
+                            <div class="skeleton skeleton-text-sm" style="width:70%"></div>
+                            <div class="skeleton skeleton-text-sm" style="width:50%"></div>
+                        </div>
+                    </div>
+                    <div class="card bg-base-100 shadow-xl border border-base-300">
+                        <div class="card-body items-center text-center p-4 gap-2">
+                            <div class="skeleton skeleton-avatar-lg"></div>
+                            <div class="skeleton skeleton-text-sm" style="width:70%"></div>
+                            <div class="skeleton skeleton-text-sm" style="width:50%"></div>
+                        </div>
+                    </div>
+                    <div class="card bg-base-100 shadow-xl border border-base-300">
+                        <div class="card-body items-center text-center p-4 gap-2">
+                            <div class="skeleton skeleton-avatar-lg"></div>
+                            <div class="skeleton skeleton-text-sm" style="width:70%"></div>
+                            <div class="skeleton skeleton-text-sm" style="width:50%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </browse-page>
+
+    <footer class="footer footer-center p-4 text-base-content/50 text-sm border-t border-base-300 bg-base-100">
+        <div>
+            <p>&copy; 2026 ddSeekYou. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script type="module" src="/_static/components/browse-page.js"></script>
+</body>
+</html>

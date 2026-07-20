@@ -210,6 +210,9 @@
       <route url="oauth2/user/update-profile" path="system/modules" module="oauth2" controller="user" action="updateProfile" />
       <route url="oauth2/user/update-avatar" path="system/modules" module="oauth2" controller="user" action="updateAvatar" />
 
+    <!-- OAuth2 Browse (Meet People) API (session-based) -->
+      <route url="oauth2/browse" path="system/modules" module="oauth2" controller="browse" action="index" />
+
     <!-- OAuth2 Mail API (session-based) -->
       <route url="oauth2/mail/inbox" path="system/modules" module="oauth2" controller="mail" action="inbox" />
       <route url="oauth2/mail/outbox" path="system/modules" module="oauth2" controller="mail" action="outbox" />
