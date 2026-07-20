@@ -195,6 +195,7 @@
 
     <!-- OAuth2 API Endpoints (Resource Server) -->
       <route url="oauth2/api/userinfo" path="system/modules" module="oauth2" controller="main" action="api" />
+      <route url="oauth2/user/register" path="system/modules" module="oauth2" controller="user" action="register" />
       <route url="oauth2/user/me" path="system/modules" module="oauth2" controller="user" action="me" />
       <route url="oauth2/user/update" path="system/modules" module="oauth2" controller="user" action="updateme" />
       <route url="oauth2/user/([0-9]+)" path="system/modules" module="oauth2" controller="user" action="user" vars="profile_id" />

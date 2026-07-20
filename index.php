@@ -37,6 +37,12 @@ try {
 
 require __DIR__ . '/_constants.php';
 
+// When behind Nginx proxy, restore original REQUEST_URI
+// (Nginx try_files rewrites it to /index.php, breaking pH7CMS routing)
+if (isset($_SERVER['HTTP_X_ORIGINAL_URI'])) {
+    $_SERVER['REQUEST_URI'] = $_SERVER['HTTP_X_ORIGINAL_URI'];
+}
+
 if (!defined('PH7_PATH_APP') || !is_file(PH7_PATH_APP . 'Bootstrap.php')) {
     $sConfiguredPath = defined('PH7_PATH_APP') ? PH7_PATH_APP : '(undefined)';
     echo 'Configuration error: invalid "_protected" path. ';

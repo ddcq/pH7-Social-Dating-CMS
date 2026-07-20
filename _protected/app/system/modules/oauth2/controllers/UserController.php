@@ -160,6 +160,116 @@ class UserController extends MainController
         }
     }
 
+    /**
+     * POST /oauth2/user/register
+     * Register a new user with minimal fields (email, username, password).
+     * Creates a session so the user is logged in after registration.
+     */
+    public function register(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->jsonResponse(['status' => 'error', 'message' => 'POST required'], StatusCode::METHOD_NOT_ALLOWED);
+            return;
+        }
+
+        $sBody = file_get_contents('php://input');
+        $aData = json_decode($sBody, true);
+
+        if (empty($aData['email']) || empty($aData['username']) || empty($aData['password'])) {
+            $this->jsonResponse(['status' => 'failed', 'msg' => 'Email, username, and password are required.'], StatusCode::BAD_REQUEST);
+            return;
+        }
+
+        $sEmail = trim($aData['email']);
+        $sUsername = trim($aData['username']);
+        $sPassword = $aData['password'];
+        $sIp = \PH7\Framework\Ip\Ip::get();
+
+        // Validation
+        $oValidate = new \PH7\Framework\Security\Validate\Validate;
+
+        if (!$oValidate->email($sEmail)) {
+            $this->jsonResponse(['status' => 'failed', 'msg' => 'The email format is invalid.'], StatusCode::BAD_REQUEST);
+            return;
+        }
+
+        if ((new \PH7\ExistCoreModel)->email($sEmail)) {
+            $this->jsonResponse(['status' => 'failed', 'msg' => 'An account with this email already exists.'], StatusCode::CONFLICT);
+            return;
+        }
+
+        $iMinUsr = (int) \PH7\Framework\Mvc\Model\DbConfig::getSetting('minUsernameLength');
+        $iMaxUsr = PH7_MAX_USERNAME_LENGTH;
+
+        if (!$oValidate->username($sUsername, $iMinUsr, $iMaxUsr)) {
+            $this->jsonResponse(['status' => 'failed', 'msg' => 'The username must contain ' . $iMinUsr . ' to ' . $iMaxUsr . ' characters (letters, numbers, underscores, hyphens).'], StatusCode::BAD_REQUEST);
+            return;
+        }
+
+        $iMinPwd = (int) \PH7\Framework\Mvc\Model\DbConfig::getSetting('minPasswordLength');
+        $iMaxPwd = (int) \PH7\Framework\Mvc\Model\DbConfig::getSetting('maxPasswordLength');
+
+        if (!$oValidate->password($sPassword, $iMinPwd, $iMaxPwd)) {
+            $this->jsonResponse(['status' => 'failed', 'msg' => 'The password must contain ' . $iMinPwd . ' to ' . $iMaxPwd . ' characters.'], StatusCode::BAD_REQUEST);
+            return;
+        }
+
+        // Anti-flood: check delay between registrations from same IP
+        $iWaitTime = (int) \PH7\Framework\Mvc\Model\DbConfig::getSetting('timeDelayUserRegistration');
+        if ($iWaitTime > 0) {
+            $sCurrentTime = (new \PH7\Framework\Date\CDateTime)->get()->dateTime('Y-m-d H:i:s');
+            if (!$this->oUserModel->checkWaitJoin($sIp, $iWaitTime, $sCurrentTime)) {
+                $this->jsonResponse(['status' => 'failed', 'msg' => 'Please wait ' . $iWaitTime . ' minutes before registering again.'], StatusCode::TOO_MANY_REQUESTS);
+                return;
+            }
+        }
+
+        // Build complete user data with defaults
+        $sFirstName = mb_substr($sUsername, 0, 50);
+        $aUserData = [
+            'email' => $sEmail,
+            'username' => $sUsername,
+            'password' => $sPassword,
+            'first_name' => $sFirstName,
+            'last_name' => '',
+            'sex' => 'female',
+            'match_sex' => ['male'],
+            'birth_date' => '1990-01-01',
+            'ip' => $sIp,
+        ];
+
+        try {
+            $iProfileId = $this->oUserModel->add($aUserData);
+        } catch (\Exception $oExcept) {
+            $this->jsonResponse(['status' => 'error', 'message' => 'Registration failed: ' . $oExcept->getMessage()], StatusCode::INTERNAL_SERVER_ERROR);
+            return;
+        }
+
+        // Retrieve user data for session creation
+        $oUserData = $this->oUserModel->readProfile($iProfileId);
+        if (empty($oUserData->profileId)) {
+            $this->jsonResponse(['status' => 'error', 'message' => 'Account created but unable to retrieve profile.'], StatusCode::INTERNAL_SERVER_ERROR);
+            return;
+        }
+
+        if (empty($oUserData->firstName)) {
+            $oUserData->firstName = '';
+        }
+
+        // Create session (auto-login after registration)
+        $oUser = new UserCore;
+        $oSession = new \PH7\Framework\Session\Session;
+        $oSecurity = new \PH7\Framework\Mvc\Model\Security;
+        $oUser->setAuth($oUserData, $this->oUserModel, $oSession, $oSecurity);
+
+        $this->jsonResponse([
+            'status' => 'success',
+            'profile_id' => (int) $oUserData->profileId,
+            'username' => $oUserData->username,
+            'redirect_url' => PH7_URL_ROOT . UserCore::PROFILE_PAGE_PREFIX . $oUserData->username,
+        ]);
+    }
+
     private function validateTokenAndGetUserId(): string
     {
         $oServer = OAuth2ServerFactory::getResourceServer();
