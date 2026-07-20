@@ -45,7 +45,7 @@ class MailModel extends MailCoreModel
         $rStmt = Db::getInstance()->prepare(
             'SELECT msg.*, m.profileId, m.username, m.firstName FROM' . Db::prefix(DbTableName::MESSAGE) .
             'AS msg LEFT JOIN ' . Db::prefix(DbTableName::MEMBER) . 'AS m ON msg.sender = m.profileId
-            WHERE msg.recipient = :recipient AND msg.messageId = :messageId AND NOT FIND_IN_SET(\'recipient\', msg.trash) LIMIT 1'
+            WHERE msg.recipient = :recipient AND msg.messageId = :messageId AND NOT FIND_IN_SET(\'recipient\', msg.trash) AND NOT FIND_IN_SET(\'recipient\', msg.toDelete) LIMIT 1'
         );
 
         $rStmt->bindValue(':recipient', $iRecipient, PDO::PARAM_INT);
@@ -249,7 +249,7 @@ class MailModel extends MailCoreModel
 
         switch (true) {
             case $iType === self::INBOX && $iProfileId !== null:
-                $sSql = 'msg.sender = m.profileId WHERE (msg.recipient = :profileId) AND (NOT FIND_IN_SET(\'recipient\', msg.trash)) AND';
+                $sSql = 'msg.sender = m.profileId WHERE (msg.recipient = :profileId) AND (NOT FIND_IN_SET(\'recipient\', msg.trash)) AND (NOT FIND_IN_SET(\'recipient\', msg.toDelete)) AND';
                 break;
 
             case $iType === self::OUTBOX && $iProfileId !== null:
