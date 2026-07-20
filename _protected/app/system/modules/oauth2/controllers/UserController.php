@@ -214,13 +214,17 @@ class UserController extends MainController
             return;
         }
 
-        // Anti-flood: check delay between registrations from same IP
-        $iWaitTime = (int) \PH7\Framework\Mvc\Model\DbConfig::getSetting('timeDelayUserRegistration');
-        if ($iWaitTime > 0) {
-            $sCurrentTime = (new \PH7\Framework\Date\CDateTime)->get()->dateTime('Y-m-d H:i:s');
-            if (!$this->oUserModel->checkWaitJoin($sIp, $iWaitTime, $sCurrentTime)) {
-                $this->jsonResponse(['status' => 'failed', 'msg' => 'Please wait ' . $iWaitTime . ' minutes before registering again.'], StatusCode::TOO_MANY_REQUESTS);
-                return;
+        // Anti-flood: skip in development mode (avoids localhost lockout)
+        $bIsDev = \PH7\Framework\Config\Config::getInstance()->values['mode']['environment']
+            === \PH7\Framework\Server\Environment::DEVELOPMENT_MODE;
+        if (!$bIsDev) {
+            $iWaitTime = (int) \PH7\Framework\Mvc\Model\DbConfig::getSetting('timeDelayUserRegistration');
+            if ($iWaitTime > 0) {
+                $sCurrentTime = (new \PH7\Framework\Date\CDateTime)->get()->dateTime('Y-m-d H:i:s');
+                if (!$this->oUserModel->checkWaitJoin($sIp, $iWaitTime, $sCurrentTime)) {
+                    $this->jsonResponse(['status' => 'failed', 'msg' => 'Please wait ' . $iWaitTime . ' minutes before registering again.'], StatusCode::TOO_MANY_REQUESTS);
+                    return;
+                }
             }
         }
 
