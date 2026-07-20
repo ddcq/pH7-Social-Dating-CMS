@@ -44,7 +44,10 @@
             loading: { type: Boolean },
             error: { type: String },
             profile: { type: Object },
-            loggingOut: { type: Boolean }
+            loggingOut: { type: Boolean },
+            editing: { type: Boolean },
+            saving: { type: Boolean },
+            form: { type: Object }
         };
 
         constructor() {
@@ -53,8 +56,12 @@
             this.error = '';
             this.profile = null;
             this.loggingOut = false;
+            this.editing = false;
+            this.saving = false;
+            this.form = {};
 
             this.SEX_LABELS = { male: 'Man', female: 'Woman', couple: 'Couple' };
+            this.GENDERS = ['male', 'female', 'couple'];
         }
 
         connectedCallback() {
@@ -95,6 +102,81 @@
                 await fetch('/oauth2/logout', { method: 'POST', credentials: 'same-origin' });
             } catch (_) {}
             window.location.href = '/login';
+        }
+
+        startEditing() {
+            this.form = {
+                firstName: this.profile.first_name || '',
+                lastName: this.profile.last_name || '',
+                description: this.profile.description || '',
+                sex: this.profile.sex || '',
+                matchSex: (this.profile.match_sex || '').split(',').filter(Boolean)
+            };
+            this.error = '';
+            this.editing = true;
+        }
+
+        cancelEditing() {
+            this.editing = false;
+            this.error = '';
+        }
+
+        handleInput(e) {
+            const { name, value } = e.target;
+            this.form = { ...this.form, [name]: value };
+        }
+
+        handleSexChange(e) {
+            this.form = { ...this.form, sex: e.target.value };
+        }
+
+        handleMatchSexChange(e) {
+            const { value, checked } = e.target;
+            const current = [...this.form.matchSex];
+            if (checked) {
+                if (!current.includes(value)) current.push(value);
+            } else {
+                const idx = current.indexOf(value);
+                if (idx >= 0) current.splice(idx, 1);
+            }
+            this.form = { ...this.form, matchSex: current };
+        }
+
+        async saveProfile() {
+            this.saving = true;
+            this.error = '';
+            try {
+                const body = { ...this.form };
+                const resp = await fetch('/oauth2/user/update-profile', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'same-origin',
+                    body: JSON.stringify(body)
+                });
+
+                const data = await resp.json();
+
+                if (!resp.ok) {
+                    this.error = data.message || 'Failed to update profile.';
+                    this.saving = false;
+                    return;
+                }
+
+                this.profile = {
+                    ...this.profile,
+                    first_name: data.first_name,
+                    last_name: data.last_name,
+                    sex: data.sex,
+                    match_sex: data.match_sex,
+                    description: data.description
+                };
+                this.editing = false;
+                this.saving = false;
+
+            } catch (err) {
+                this.error = 'Network error. Please try again.';
+                this.saving = false;
+            }
         }
 
         formatDate(dateStr) {
@@ -158,8 +240,9 @@
 
         renderContent() {
             if (this.loading) return this.renderSkeleton();
-            if (this.error) return this.renderError();
-            return this.renderProfile();
+            if (this.error && !this.editing) return this.renderError();
+            if (this.editing) return this.renderProfileEdit();
+            return this.renderProfileView();
         }
 
         renderSkeleton() {
@@ -198,7 +281,7 @@
             `;
         }
 
-        renderProfile() {
+        renderProfileView() {
             const p = this.profile;
             const sexLabel = this.SEX_LABELS[p.sex] || p.sex || '';
             const sexAgeParts = [];
@@ -236,6 +319,99 @@
                 <div class="flex flex-wrap gap-x-6 gap-y-2 text-sm text-base-content/50">
                     <span>📅 Member since ${this.formatDate(p.join_date)}</span>
                     <span>⏱ Last active ${this.timeAgo(p.last_activity)}</span>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="flex justify-end gap-3">
+                    <button @click=${this.startEditing} class="btn btn-primary btn-sm">Edit Profile</button>
+                </div>
+            `;
+        }
+
+        renderProfileEdit() {
+            const f = this.form;
+            return html`
+                ${this.error ? html`
+                    <div class="alert alert-error mb-6">
+                        <span>${this.error}</span>
+                    </div>
+                ` : ''}
+
+                <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6 mb-6">
+                    <div class="avatar shrink-0">
+                        <div class="w-36 h-36 rounded-full ring ring-primary ring-offset-2 ring-offset-base-100">
+                            <img src="${this.profile.avatar_url}" alt="avatar">
+                        </div>
+                    </div>
+                    <div class="flex-1 w-full">
+                        <h1 class="text-2xl font-bold text-center sm:text-left">@${this.profile.username}</h1>
+                    </div>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <label class="form-control w-full">
+                        <span class="label-text mb-1">First Name</span>
+                        <input name="firstName" .value=${f.firstName} @input=${this.handleInput}
+                            class="input input-bordered w-full">
+                    </label>
+                    <label class="form-control w-full">
+                        <span class="label-text mb-1">Last Name</span>
+                        <input name="lastName" .value=${f.lastName} @input=${this.handleInput}
+                            class="input input-bordered w-full">
+                    </label>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="mb-4">
+                    <span class="label-text mb-2 block">Sex</span>
+                    <div class="flex gap-4">
+                        ${this.GENDERS.map(g => html`
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="radio" name="sex" value=${g} .checked=${f.sex === g}
+                                    @change=${this.handleSexChange} class="radio radio-primary radio-sm">
+                                <span class="text-sm">${this.SEX_LABELS[g]}</span>
+                            </label>
+                        `)}
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <span class="label-text mb-2 block">Interested In</span>
+                    <div class="flex gap-4">
+                        ${this.GENDERS.map(g => html`
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" value=${g}
+                                    .checked=${f.matchSex.includes(g)}
+                                    @change=${this.handleMatchSexChange}
+                                    class="checkbox checkbox-primary checkbox-sm">
+                                <span class="text-sm">${this.SEX_LABELS[g]}</span>
+                            </label>
+                        `)}
+                    </div>
+                </div>
+
+                <div class="divider"></div>
+
+                <label class="form-control w-full mb-2">
+                    <span class="label-text mb-1">About Me</span>
+                    <textarea name="description" .value=${f.description} @input=${this.handleInput}
+                        class="textarea textarea-bordered w-full h-32"
+                        placeholder="Tell us about yourself..."></textarea>
+                </label>
+
+                <div class="divider"></div>
+
+                <div class="flex justify-end gap-3">
+                    <button @click=${this.cancelEditing} ?disabled=${this.saving}
+                        class="btn btn-ghost btn-sm">Cancel</button>
+                    <button @click=${this.saveProfile} ?disabled=${this.saving}
+                        class="btn btn-primary btn-sm">
+                        ${this.saving ? 'Saving...' : 'Save'}
+                    </button>
                 </div>
             `;
         }

@@ -207,6 +207,7 @@
 
     <!-- OAuth2 Session-based Profile Data (no Bearer token needed) -->
       <route url="oauth2/user/profile" path="system/modules" module="oauth2" controller="user" action="profile" />
+      <route url="oauth2/user/update-profile" path="system/modules" module="oauth2" controller="user" action="updateProfile" />
 
     <!-- OAuth2 Health Check -->
       <route url="oauth2/ping" path="system/modules" module="oauth2" controller="main" action="ping" />

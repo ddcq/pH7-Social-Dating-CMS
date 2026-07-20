@@ -341,6 +341,13 @@ class UserController extends MainController
             $iAge = (int) $oBirth->diff($oNow)->y;
         }
 
+        // Read description from members_info table
+        $sDescription = '';
+        $oInfo = $this->oUserModel->readProfile($iProfileId, \PH7\DbTableName::MEMBER_INFO);
+        if (!empty($oInfo->profileId)) {
+            $sDescription = $oInfo->description ?? '';
+        }
+
         // Construct avatar URL
         $sAvatarUrl = $this->getAvatarUrl($oUser);
 
@@ -357,9 +364,101 @@ class UserController extends MainController
             'avatar_url' => $sAvatarUrl,
             'country' => $oUser->country ?? '',
             'city' => $oUser->city ?? '',
-            'description' => $oUser->description ?? '',
+            'description' => $sDescription,
             'join_date' => $oUser->joinDate ?? '',
             'last_activity' => $oUser->lastActivity ?? '',
+        ]);
+    }
+
+    /**
+     * PUT /oauth2/user/update-profile
+     * Update current authenticated user profile via session (no Bearer token needed).
+     */
+    public function updateProfile(): void
+    {
+        if (!UserCore::auth()) {
+            $this->jsonResponse(['status' => 'error', 'message' => 'Not authenticated'], StatusCode::UNAUTHORIZED);
+            return;
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'PUT') {
+            $this->jsonResponse(['status' => 'error', 'message' => 'PUT required'], StatusCode::METHOD_NOT_ALLOWED);
+            return;
+        }
+
+        $oSession = new \PH7\Framework\Session\Session;
+        $iProfileId = (int) $oSession->get('member_id');
+
+        $sBody = file_get_contents('php://input');
+        $aData = json_decode($sBody, true);
+
+        if (empty($aData)) {
+            $this->jsonResponse(['status' => 'error', 'message' => 'No data provided'], StatusCode::BAD_REQUEST);
+            return;
+        }
+
+        $aAllowed = ['firstName', 'lastName', 'description', 'sex', 'matchSex'];
+        $aUpdates = 0;
+
+        foreach ($aAllowed as $sField) {
+            if (!isset($aData[$sField])) {
+                continue;
+            }
+
+            $mValue = $aData[$sField];
+
+            // Transform matchSex array to comma-separated string
+            if ($sField === 'matchSex') {
+                if (!is_array($mValue) || empty($mValue)) {
+                    $this->jsonResponse(['status' => 'error', 'message' => 'match_sex must be a non-empty array'], StatusCode::BAD_REQUEST);
+                    return;
+                }
+                foreach ($mValue as $sMatch) {
+                    if (!\PH7\GenderTypeUserCore::isGenderValid($sMatch)) {
+                        $this->jsonResponse(['status' => 'error', 'message' => 'Invalid match_sex value: ' . $sMatch], StatusCode::BAD_REQUEST);
+                        return;
+                    }
+                }
+                $mValue = implode(',', $mValue);
+            }
+
+            // Validate sex
+            if ($sField === 'sex' && !\PH7\GenderTypeUserCore::isGenderValid($mValue)) {
+                $this->jsonResponse(['status' => 'error', 'message' => 'Invalid sex value'], StatusCode::BAD_REQUEST);
+                return;
+            }
+
+            // Description goes to members_info table
+            $sTable = $sField === 'description'
+                ? \PH7\DbTableName::MEMBER_INFO
+                : \PH7\DbTableName::MEMBER;
+
+            $this->oUserModel->updateProfile($sField, $mValue, $iProfileId, $sTable);
+            $aUpdates++;
+
+            // Update session data if needed
+            if ($sField === 'firstName') {
+                $oSession->set('member_first_name', $mValue);
+            } elseif ($sField === 'sex') {
+                $oSession->set('member_sex', $mValue);
+            }
+        }
+
+        if ($aUpdates === 0) {
+            $this->jsonResponse(['status' => 'error', 'message' => 'No valid fields to update'], StatusCode::BAD_REQUEST);
+            return;
+        }
+
+        $sMatchSex = isset($aData['matchSex']) ? implode(',', $aData['matchSex']) : '';
+
+        $this->jsonResponse([
+            'status' => 'success',
+            'profile_id' => $iProfileId,
+            'first_name' => $aData['firstName'] ?? '',
+            'last_name' => $aData['lastName'] ?? '',
+            'sex' => $aData['sex'] ?? '',
+            'match_sex' => $sMatchSex,
+            'description' => $aData['description'] ?? '',
         ]);
     }
 
