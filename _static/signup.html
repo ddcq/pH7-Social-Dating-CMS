@@ -97,6 +97,61 @@
                                 </label>
                             </div>
 
+                            <!-- Gender: I am a -->
+                            <div class="form-control">
+                                <label class="label">
+                                    <span class="label-text font-medium">I am a</span>
+                                </label>
+                                <div class="flex gap-4">
+                                    <label class="flex items-center gap-2 cursor-pointer">
+                                        <input type="radio" name="sex" value="female" class="radio radio-primary radio-sm" checked>
+                                        <span class="text-sm">Woman</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 cursor-pointer">
+                                        <input type="radio" name="sex" value="male" class="radio radio-primary radio-sm">
+                                        <span class="text-sm">Man</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 cursor-pointer">
+                                        <input type="radio" name="sex" value="couple" class="radio radio-primary radio-sm">
+                                        <span class="text-sm">Couple</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Match gender: Looking for -->
+                            <div class="form-control">
+                                <label class="label">
+                                    <span class="label-text font-medium">Looking for</span>
+                                </label>
+                                <div class="flex gap-4">
+                                    <label class="flex items-center gap-2 cursor-pointer">
+                                        <input type="checkbox" name="match_sex" value="female" class="checkbox checkbox-primary checkbox-sm" checked>
+                                        <span class="text-sm">Woman</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 cursor-pointer">
+                                        <input type="checkbox" name="match_sex" value="male" class="checkbox checkbox-primary checkbox-sm">
+                                        <span class="text-sm">Man</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 cursor-pointer">
+                                        <input type="checkbox" name="match_sex" value="couple" class="checkbox checkbox-primary checkbox-sm">
+                                        <span class="text-sm">Couple</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Birth date -->
+                            <div class="form-control">
+                                <label class="label" for="birth_date">
+                                    <span class="label-text font-medium">Date of Birth</span>
+                                </label>
+                                <input type="date" id="birth_date" name="birth_date"
+                                    class="input input-bordered w-full focus:input-primary" required
+                                    min="1920-01-01" max="2008-12-31">
+                                <label class="label">
+                                    <span class="label-text-alt text-base-content/50">You must be at least 18 years old</span>
+                                </label>
+                            </div>
+
                             <!-- Submit -->
                             <button type="submit" id="submitBtn" class="btn btn-primary w-full">
                                 <span id="btn-text">Create Account</span>
@@ -131,6 +186,7 @@
         const emailInput = document.getElementById('email');
         const usernameInput = document.getElementById('username');
         const passwordInput = document.getElementById('password');
+        const birthDateInput = document.getElementById('birth_date');
         const submitBtn = document.getElementById('submitBtn');
         const btnText = document.getElementById('btn-text');
         const btnLoading = document.getElementById('btn-loading');
@@ -155,6 +211,23 @@
             alertSuccess.classList.add('hidden');
         }
 
+        function getSelectedSex() {
+            const radios = document.querySelectorAll('input[name="sex"]');
+            for (const r of radios) {
+                if (r.checked) return r.value;
+            }
+            return 'female';
+        }
+
+        function getSelectedMatchSex() {
+            const checkboxes = document.querySelectorAll('input[name="match_sex"]');
+            const vals = [];
+            for (const c of checkboxes) {
+                if (c.checked) vals.push(c.value);
+            }
+            return vals;
+        }
+
         form.addEventListener('submit', async function(e) {
             e.preventDefault();
             hideAlerts();
@@ -167,7 +240,10 @@
                     body: JSON.stringify({
                         email: emailInput.value.trim(),
                         username: usernameInput.value.trim(),
-                        password: passwordInput.value
+                        password: passwordInput.value,
+                        sex: getSelectedSex(),
+                        match_sex: getSelectedMatchSex(),
+                        birth_date: birthDateInput.value
                     })
                 });
 

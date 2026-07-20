@@ -183,6 +183,9 @@ class UserController extends MainController
         $sEmail = trim($aData['email']);
         $sUsername = trim($aData['username']);
         $sPassword = $aData['password'];
+        $sSex = trim($aData['sex'] ?? '');
+        $aMatchSex = $aData['match_sex'] ?? [];
+        $sBirthDate = trim($aData['birth_date'] ?? '');
         $sIp = \PH7\Framework\Ip\Ip::get();
 
         // Validation
@@ -214,6 +217,41 @@ class UserController extends MainController
             return;
         }
 
+        // Validate sex
+        if (!\PH7\GenderTypeUserCore::isGenderValid($sSex)) {
+            $this->jsonResponse(['status' => 'failed', 'msg' => 'Please select your gender (male, female, or couple).'], StatusCode::BAD_REQUEST);
+            return;
+        }
+
+        // Validate match_sex
+        if (!is_array($aMatchSex) || empty($aMatchSex)) {
+            $this->jsonResponse(['status' => 'failed', 'msg' => 'Please select at least one gender you are looking for.'], StatusCode::BAD_REQUEST);
+            return;
+        }
+        foreach ($aMatchSex as $sMatch) {
+            if (!\PH7\GenderTypeUserCore::isGenderValid($sMatch)) {
+                $this->jsonResponse(['status' => 'failed', 'msg' => 'Invalid match_sex value.'], StatusCode::BAD_REQUEST);
+                return;
+            }
+        }
+
+        // Validate birth_date (expects YYYY-MM-DD from frontend)
+        if (empty($sBirthDate) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $sBirthDate)) {
+            $this->jsonResponse(['status' => 'failed', 'msg' => 'Invalid birth date format. Use YYYY-MM-DD.'], StatusCode::BAD_REQUEST);
+            return;
+        }
+        $oBirthDt = \DateTime::createFromFormat('Y-m-d', $sBirthDate);
+        if (!$oBirthDt) {
+            $this->jsonResponse(['status' => 'failed', 'msg' => 'Invalid birth date.'], StatusCode::BAD_REQUEST);
+            return;
+        }
+        $iMinAge = (int) \PH7\Framework\Mvc\Model\DbConfig::getSetting('minAgeRegistration');
+        $iMaxAge = (int) \PH7\Framework\Mvc\Model\DbConfig::getSetting('maxAgeRegistration');
+        if (!$oValidate->birthDate($oBirthDt->format('m/d/Y'), $iMinAge, $iMaxAge)) {
+            $this->jsonResponse(['status' => 'failed', 'msg' => 'You must be between ' . $iMinAge . ' and ' . $iMaxAge . ' years old.'], StatusCode::BAD_REQUEST);
+            return;
+        }
+
         // Anti-flood: skip in development mode (avoids localhost lockout)
         $bIsDev = \PH7\Framework\Config\Config::getInstance()->values['mode']['environment']
             === \PH7\Framework\Server\Environment::DEVELOPMENT_MODE;
@@ -228,7 +266,7 @@ class UserController extends MainController
             }
         }
 
-        // Build complete user data with defaults
+        // Build complete user data
         $sFirstName = mb_substr($sUsername, 0, 50);
         $aUserData = [
             'email' => $sEmail,
@@ -236,9 +274,9 @@ class UserController extends MainController
             'password' => $sPassword,
             'first_name' => $sFirstName,
             'last_name' => '',
-            'sex' => 'female',
-            'match_sex' => ['male'],
-            'birth_date' => '1990-01-01',
+            'sex' => $sSex,
+            'match_sex' => $aMatchSex,
+            'birth_date' => $sBirthDate,
             'ip' => $sIp,
         ];
 
