@@ -153,6 +153,18 @@ class FileStorage implements Storageable
     }
 
     /**
+     * @param string $sType One of the NAME constants (JPG_NAME, PNG_NAME, GIF_NAME, WEBP_NAME).
+     *
+     * @return self
+     */
+    public function setType(string $sType): self
+    {
+        $this->sType = $sType;
+
+        return $this;
+    }
+
+    /**
      * @param int $iQ From 0 (worst quality) to 100 (best quality).
      *
      * @return self

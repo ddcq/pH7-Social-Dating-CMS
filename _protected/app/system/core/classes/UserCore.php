@@ -39,11 +39,11 @@ class UserCore
 
     public const BAN_STATUS = 1;
 
-    public const MAX_WIDTH_AVATAR = 600;
-    public const MAX_HEIGHT_AVATAR = 800;
+    public const MAX_WIDTH_AVATAR = 300;
+    public const MAX_HEIGHT_AVATAR = 400;
 
-    public const MAX_WIDTH_BACKGROUND_IMAGE = 600;
-    public const MAX_HEIGHT_BACKGROUND_IMAGE = 800;
+    public const MAX_WIDTH_BACKGROUND_IMAGE = 300;
+    public const MAX_HEIGHT_BACKGROUND_IMAGE = 400;
 
     public const AVATAR2_SIZE = 32;
     public const AVATAR3_SIZE = 64;
@@ -145,6 +145,8 @@ class UserCore
         if (!$oAvatar1->validate()) {
             return false; // File type incompatible
         }
+
+        $oAvatar1->quality(50)->setType(FileStorageImage::WEBP_NAME);
 
         // We remove the old avatar if it exists and we delete the cache at the same time.
         $this->deleteAvatar($iProfileId, $sUsername);
