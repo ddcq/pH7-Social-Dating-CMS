@@ -513,6 +513,54 @@ class UserController extends MainController
         ]);
     }
 
+    public function randomavatar(): void
+    {
+        $sUsername = $this->httpRequest->get('username', 'string');
+
+        if (empty($sUsername)) {
+            http_response_code(400);
+            exit;
+        }
+
+        $sDir = PH7_PATH_ROOT . '_protected/data/cache/random-avatars/';
+
+        if (!is_dir($sDir)) {
+            @mkdir($sDir, 0755, true);
+        }
+
+        $sHash = md5('avatar_' . $sUsername);
+        $sFile = $sDir . $sHash . '.jpg';
+
+        if (!file_exists($sFile)) {
+            $rCh = curl_init('https://thispersondoesnotexist.com/');
+            curl_setopt_array($rCh, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_FOLLOWLOCATION => true,
+                CURLOPT_TIMEOUT => 8,
+                CURLOPT_USERAGENT => 'Mozilla/5.0 (compatible; pH7Builder)',
+            ]);
+            $sImg = curl_exec($rCh);
+            $iCode = curl_getinfo($rCh, CURLINFO_HTTP_CODE);
+            curl_close($rCh);
+
+            if ($iCode === 200 && !empty($sImg)) {
+                file_put_contents($sFile, $sImg);
+            }
+        }
+
+        if (file_exists($sFile)) {
+            header('Content-Type: image/jpeg');
+            header('Cache-Control: public, max-age=31536000, immutable');
+        } else {
+            header('Content-Type: image/svg+xml');
+            echo '<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150" viewBox="0 0 150 150"><rect fill="#e5e7eb" width="150" height="150"/><circle fill="#9ca3af" cx="75" cy="50" r="20"/><ellipse fill="#9ca3af" cx="75" cy="110" rx="40" ry="25"/></svg>';
+            exit;
+        }
+
+        readfile($sFile);
+        exit;
+    }
+
     private function getAvatarUrl(\stdClass $oUser): string
     {
         $sSex = strtolower($oUser->sex ?? 'visitor');
@@ -522,11 +570,11 @@ class UserController extends MainController
             return PH7_URL_DATA_SYS_MOD . 'user/avatar/img/' . $sUsername . '/' . $oUser->avatar;
         }
 
-        if (!\PH7\GenderTypeUserCore::isGenderValid($sSex)) {
-            $sSex = 'visitor';
+        if (empty($sUsername)) {
+            return PH7_URL_ROOT . 'templates/themes/base/img/icon/' . $sSex . '_no_picture-150.svg';
         }
 
-        return PH7_URL_ROOT . 'templates/themes/base/img/icon/' . $sSex . '_no_picture-150.svg';
+        return PH7_URL_ROOT . 'oauth2/user/random-avatar/' . $sUsername;
     }
 
     private function validateTokenAndGetUserId(): string

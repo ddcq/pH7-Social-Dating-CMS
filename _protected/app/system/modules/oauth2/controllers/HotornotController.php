@@ -188,10 +188,10 @@ class HotornotController extends MainController
             return PH7_URL_DATA_SYS_MOD . 'user/avatar/img/' . $sUsername . '/' . $oUser->avatar;
         }
 
-        if (!\PH7\GenderTypeUserCore::isGenderValid($sSex)) {
-            $sSex = 'visitor';
+        if (empty($sUsername)) {
+            return PH7_URL_ROOT . 'templates/themes/base/img/icon/' . $sSex . '_no_picture-150.svg';
         }
 
-        return PH7_URL_ROOT . 'templates/themes/base/img/icon/' . $sSex . '_no_picture-150.svg';
+        return PH7_URL_ROOT . 'oauth2/user/random-avatar/' . $sUsername;
     }
 }

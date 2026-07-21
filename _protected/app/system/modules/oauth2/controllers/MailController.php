@@ -453,10 +453,7 @@ class MailController extends MainController
             // Fall through to default
         }
 
-        if (!\PH7\GenderTypeUserCore::isGenderValid($sSex)) {
-            $sSex = 'visitor';
-        }
-        return ['url' => PH7_URL_ROOT . 'templates/themes/base/img/icon/' . $sSex . '_no_picture-150.svg', 'approved' => false];
+        return ['url' => PH7_URL_ROOT . 'oauth2/user/random-avatar/' . $sUsername, 'approved' => false];
     }
 
     /**

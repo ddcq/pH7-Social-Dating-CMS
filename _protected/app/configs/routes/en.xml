@@ -236,6 +236,9 @@
       <route url="oauth2/mail/([0-9]+)/delete" path="system/modules" module="oauth2" controller="mail" action="setdelete" vars="id" />
       <route url="oauth2/mail/unread-count" path="system/modules" module="oauth2" controller="mail" action="unreadcount" />
 
+    <!-- OAuth2 Random Avatar (no auth required — used as <img> src) -->
+      <route url="oauth2/user/random-avatar/([a-zA-Z0-9_-]+)" path="system/modules" module="oauth2" controller="user" action="randomavatar" vars="username" />
+
     <!-- OAuth2 Health Check -->
       <route url="oauth2/ping" path="system/modules" module="oauth2" controller="main" action="ping" />
 
