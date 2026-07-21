@@ -13,6 +13,7 @@ use PDO;
 use PH7\JustHttp\StatusCode;
 use PH7\Framework\Mvc\Model\Engine\Db;
 use PH7\Framework\Date\CDateTime;
+use PH7\Framework\Mail\Mail;
 
 class MailController extends MainController
 {
@@ -225,6 +226,8 @@ class MailController extends MainController
         $iMsgId = $this->oMailModel->sendMsg($iSenderId, (int) $iRecipientId, $sTitle, $sMessage, $sDate);
 
         if ($iMsgId) {
+            $this->sendNotificationEmail((int) $iRecipientId, $iSenderId, $iMsgId, $sRecipient);
+
             $this->jsonResponse([
                 'status' => 'success',
                 'message' => 'Message sent successfully.',
@@ -372,5 +375,39 @@ class MailController extends MainController
             return false;
         }
         return true;
+    }
+
+    /**
+     * Send email notification to recipient if enabled and offline.
+     */
+    private function sendNotificationEmail(int $iRecipientId, int $iSenderId, int $iMsgId, string $sRecipientUsername): void
+    {
+        try {
+            $oUserModel = new UserCoreModel;
+            if (!$oUserModel->isNotification($iRecipientId, 'newMsg') || $oUserModel->isOnline($iRecipientId)) {
+                return;
+            }
+
+            $sRecipientEmail = $oUserModel->getEmail($iRecipientId);
+            if (empty($sRecipientEmail)) {
+                return;
+            }
+
+            $oSender = $oUserModel->readProfile($iSenderId);
+            $sSenderFirstName = !empty($oSender->firstName) ? ucfirst($oSender->firstName) : ucfirst(PH7_ADMIN_USERNAME);
+
+            $sMessageHtml = t('Hello %0%!', $sRecipientUsername) . '<br />' .
+                t('You received a new message from %0%', $sSenderFirstName) . '<br />' .
+                '<a href="' . PH7_URL_ROOT . 'mail#inbox?id=' . $iMsgId . '">' . t('Click here') . '</a>' . t('to read your message.');
+
+            $sSubject = t('New private message from %0% on %site_name%', $sSenderFirstName);
+
+            (new Mail)->send([
+                'to' => $sRecipientEmail,
+                'subject' => $sSubject,
+            ], $sMessageHtml);
+        } catch (\Exception $e) {
+            // Silently fail - notification is best-effort
+        }
     }
 }

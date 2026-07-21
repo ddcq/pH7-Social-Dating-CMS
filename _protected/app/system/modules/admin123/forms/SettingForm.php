@@ -572,7 +572,6 @@ class SettingForm
             'note',
             'chat',
             'forum',
-            'hotornot',
             'picture',
             'video'
         ];

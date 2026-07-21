@@ -15,8 +15,6 @@ use PH7\Framework\Analytics\Statistic;
 use PH7\Framework\Date\Various as VDate;
 use PH7\Framework\Http\Http;
 use PH7\Framework\Module\Various as SysMod;
-use PH7\Framework\Mvc\Router\Uri;
-use PH7\Framework\Url\Header;
 use PH7\JustHttp\StatusCode;
 use stdClass;
 
@@ -48,10 +46,6 @@ class ProfileController extends ProfileBaseController
         $oUser = $this->oUserModel->readProfile($this->iProfileId);
 
         if ($oUser && $this->doesProfileExist($oUser)) {
-            if (SysMod::isEnabled('cool-profile-page')) {
-                $this->redirectToCoolProfileStyle();
-            }
-
             // The admins can view all profiles. And profile views won't be increased when admins visit a profile
             if ($this->isNotAdmin()) {
                 $this->initPrivacy($oUser);
@@ -202,21 +196,6 @@ class ProfileController extends ProfileBaseController
     private function isNotAdmin(): bool
     {
         return !AdminCore::auth() || UserCore::isAdminLoggedAs();
-    }
-
-    /**
-     * @throws Framework\File\IOException
-     */
-    private function redirectToCoolProfileStyle(): void
-    {
-        Header::redirect(
-            Uri::get(
-                'cool-profile-page',
-                'main',
-                'index',
-                $this->iProfileId
-            )
-        );
     }
 
     /**
