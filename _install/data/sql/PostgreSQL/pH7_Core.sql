@@ -1065,7 +1065,8 @@ INSERT INTO ph7_sys_mods_enabled (moduleTitle, folderName, premiumMod, enabled) 
 ('Newsletter', 'newsletter', '0', '1'),
 ('Invite Friends', 'invite', '0', '1'),
 ('SMS Verification', 'sms-verification', '0', '0'),
-('Progressive Web App (HTTPS required)', 'pwa', '0', '0');
+('Progressive Web App (HTTPS required)', 'pwa', '0', '0'),
+('OAuth2 API', 'oauth2', '0', '1');
 
 
 CREATE SEQUENCE ph7_modules_seq;
@@ -1831,3 +1832,83 @@ INSERT INTO ph7_affiliates_countries (countryCode) VALUES
 ('ZA'),
 ('ZM'),
 ('ZW');
+
+-- ---------------------------------------------------------
+-- OAuth2 Tables (Authorization Code + PKCE Flow)
+-- ---------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS ph7_oauth2_clients (
+  client_id varchar(80) NOT NULL,
+  client_secret varchar(255) DEFAULT NULL,
+  client_name varchar(255) NOT NULL,
+  redirect_uris text NOT NULL,
+  grant_types text NOT NULL DEFAULT 'authorization_code',
+  scopes text NOT NULL DEFAULT 'profile',
+  is_confidential smallint NOT NULL DEFAULT 0,
+  is_active smallint NOT NULL DEFAULT 1,
+  created_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (client_id)
+);
+
+CREATE TABLE IF NOT EXISTS ph7_oauth2_access_tokens (
+  token_id varchar(80) NOT NULL,
+  client_id varchar(80) NOT NULL,
+  user_id int DEFAULT NULL,
+  expires_at timestamp NOT NULL,
+  scopes text NOT NULL,
+  is_revoked smallint NOT NULL DEFAULT 0,
+  created_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (token_id),
+  CONSTRAINT fk_oauth2_token_client FOREIGN KEY (client_id) REFERENCES ph7_oauth2_clients(client_id) ON DELETE CASCADE,
+  CONSTRAINT fk_oauth2_token_user FOREIGN KEY (user_id) REFERENCES ph7_members(profileId) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS ph7_oauth2_refresh_tokens (
+  token_id varchar(80) NOT NULL,
+  access_token_id varchar(80) NOT NULL,
+  client_id varchar(80) NOT NULL,
+  user_id int DEFAULT NULL,
+  expires_at timestamp NOT NULL,
+  is_revoked smallint NOT NULL DEFAULT 0,
+  created_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (token_id),
+  CONSTRAINT fk_oauth2_refresh_access FOREIGN KEY (access_token_id) REFERENCES ph7_oauth2_access_tokens(token_id) ON DELETE CASCADE,
+  CONSTRAINT fk_oauth2_refresh_client FOREIGN KEY (client_id) REFERENCES ph7_oauth2_clients(client_id) ON DELETE CASCADE,
+  CONSTRAINT fk_oauth2_refresh_user FOREIGN KEY (user_id) REFERENCES ph7_members(profileId) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS ph7_oauth2_auth_codes (
+  code_id varchar(80) NOT NULL,
+  client_id varchar(80) NOT NULL,
+  user_id int DEFAULT NULL,
+  redirect_uri text DEFAULT NULL,
+  expires_at timestamp NOT NULL,
+  scopes text NOT NULL,
+  code_challenge varchar(255) DEFAULT NULL,
+  code_challenge_method varchar(10) DEFAULT NULL,
+  is_revoked smallint NOT NULL DEFAULT 0,
+  created_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (code_id),
+  CONSTRAINT fk_oauth2_authcode_client FOREIGN KEY (client_id) REFERENCES ph7_oauth2_clients(client_id) ON DELETE CASCADE,
+  CONSTRAINT fk_oauth2_authcode_user FOREIGN KEY (user_id) REFERENCES ph7_members(profileId) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS ph7_oauth2_scopes (
+  scope_id varchar(80) NOT NULL,
+  description text NOT NULL,
+  is_active smallint NOT NULL DEFAULT 1,
+  PRIMARY KEY (scope_id)
+);
+
+-- Default OAuth2 scopes
+INSERT INTO ph7_oauth2_scopes (scope_id, description, is_active) VALUES
+  ('profile', 'Access your basic profile information', 1),
+  ('profile:read', 'Read your profile information', 1),
+  ('profile:write', 'Update your profile information', 1),
+  ('email', 'Access your email address', 1),
+  ('offline_access', 'Access your data when you are not present', 1);
+
+-- Default development OAuth2 client (public/PKCE for React Native)
+INSERT INTO ph7_oauth2_clients (client_id, client_name, redirect_uris, grant_types, scopes, is_confidential, is_active) VALUES
+  ('ph7_dev_app', 'Development App (React Native)', 'ph7cms://oauth2/callback', 'authorization_code,refresh_token', 'profile email offline_access', 0, 1);
