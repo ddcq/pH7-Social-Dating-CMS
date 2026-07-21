@@ -224,6 +224,8 @@
       <route url="oauth2/hotornot/vote" path="system/modules" module="oauth2" controller="hotornot" action="vote" />
 
     <!-- OAuth2 Mail API (session-based) -->
+      <route url="oauth2/mail/conversations" path="system/modules" module="oauth2" controller="mail" action="conversations" />
+      <route url="oauth2/mail/conversation/([0-9]+)" path="system/modules" module="oauth2" controller="mail" action="conversation" vars="user_id" />
       <route url="oauth2/mail/inbox" path="system/modules" module="oauth2" controller="mail" action="inbox" />
       <route url="oauth2/mail/outbox" path="system/modules" module="oauth2" controller="mail" action="outbox" />
       <route url="oauth2/mail/trash" path="system/modules" module="oauth2" controller="mail" action="trash" />

@@ -206,7 +206,7 @@ class ProfileViewPage extends LitElement {
                         <div class="card-body items-center text-center p-6 gap-2">
                             <div class="avatar">
                                 <div class="w-32 h-32 rounded-full ring ring-primary ring-offset-2 ring-offset-base-100">
-                                    <img src="${p.avatar_url}" alt="${p.username}" @error=${(e) => e.target.src = ''}>
+                                    <img src="${p.avatar_url}" alt="${p.username}" @error=${(e) => e.target.src = '/_static/img/avatar-placeholder.svg'}>
                                 </div>
                             </div>
                             ${p.is_online ? html`<span class="badge badge-success gap-1"><span class="w-2 h-2 rounded-full bg-success"></span> Online</span>` : ''}

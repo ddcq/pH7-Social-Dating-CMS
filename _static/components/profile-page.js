@@ -300,7 +300,7 @@ class ProfilePage extends LitElement {
             <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6">
                 <div class="avatar shrink-0">
                     <div class="w-36 h-36 rounded-full ring ring-primary ring-offset-2 ring-offset-base-100">
-                        <img src="${p.avatar_url}" alt="${p.username}'s avatar" @error=${(e) => e.target.src = ''}>
+                        <img src="${p.avatar_url}" alt="${p.username}'s avatar" @error=${(e) => e.target.src = '/_static/img/avatar-placeholder.svg'}>
                     </div>
                 </div>
                 <div class="flex-1 text-center sm:text-left">
@@ -348,7 +348,7 @@ class ProfilePage extends LitElement {
             <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6 mb-6">
                 <div class="avatar shrink-0 relative">
                     <div class="w-36 h-36 rounded-full ring ring-primary ring-offset-2 ring-offset-base-100 overflow-hidden">
-                        <img src="${avatarSrc}" alt="avatar" class="object-cover w-full h-full">
+                        <img src="${avatarSrc}" alt="avatar" class="object-cover w-full h-full" @error=${(e) => e.target.src = '/_static/img/avatar-placeholder.svg'}>
                     </div>
                     <label class="absolute bottom-0 right-0 btn btn-primary btn-xs btn-circle shadow-lg cursor-pointer">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

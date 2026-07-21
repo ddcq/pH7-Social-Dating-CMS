@@ -27,12 +27,88 @@ class MailController extends MainController
     }
 
     /**
+     * GET /oauth2/mail/conversations
+     * List all conversations grouped by member.
+     */
+    public function conversations(): void
+    {
+        if (!$this->isSessionValid()) {
+            return;
+        }
+
+        $iProfileId = (int) $this->session->get('member_id');
+        $aConvs = $this->oMailModel->getConversations($iProfileId);
+
+        $aResult = [];
+        foreach ($aConvs as $aConv) {
+            $aAvatar = $this->getAvatarData($aConv['username'], $aConv['first_name'], $aConv['sex']);
+            $aResult[] = [
+                'profile_id' => $aConv['profile_id'],
+                'username' => $aConv['username'],
+                'first_name' => $aConv['first_name'],
+                'last_message' => $aConv['last_message'],
+                'last_date' => $aConv['last_date'],
+                'last_message_id' => $aConv['last_message_id'],
+                'is_unread' => $aConv['is_unread'],
+                'needs_reply' => $aConv['needs_reply'],
+                'avatar_url' => $aAvatar['url'],
+            ];
+        }
+
+        $this->jsonResponse([
+            'status' => 'success',
+            'data' => $aResult,
+        ]);
+    }
+
+    /**
+     * GET /oauth2/mail/conversation/{userId}
+     * Get all messages in a conversation with a specific user.
+     * Auto-marks unread messages as read.
+     */
+    public function conversation(): void
+    {
+        if (!$this->isSessionValid()) {
+            return;
+        }
+
+        $iProfileId = (int) $this->session->get('member_id');
+        $iOtherId = (int) $this->httpRequest->get('user_id', 'int');
+
+        if ($iOtherId <= 0) {
+            $this->jsonResponse(['status' => 'error', 'message' => 'Invalid user ID.'], StatusCode::BAD_REQUEST);
+            return;
+        }
+
+        $aMessages = $this->oMailModel->getConversationThread($iProfileId, $iOtherId);
+
+        $this->oMailModel->markConversationRead($iProfileId, $iOtherId);
+
+        $oUserModel = new UserCoreModel;
+        $oUser = $oUserModel->readProfile($iOtherId);
+        $aAvatar = $this->getAvatarData($oUser->username ?? '', $oUser->firstName ?? '');
+
+        $this->jsonResponse([
+            'status' => 'success',
+            'data' => [
+                'profile_id' => $iOtherId,
+                'username' => $oUser->username ?? '',
+                'first_name' => $oUser->firstName ?? '',
+                'avatar_url' => $aAvatar['url'],
+                'messages' => $aMessages,
+            ]
+        ]);
+    }
+
+    /**
      * GET /oauth2/mail/inbox
      * List inbox messages with pagination.
      */
     public function inbox(): void
     {
-        if (!$this->isSessionValid()) return;
+        if (!$this->isSessionValid()) {
+            return;
+        }
 
         $iProfileId = (int) $this->session->get('member_id');
         $iPage = max(1, (int)($this->httpRequest->get('page', 'int') ?? 1));
@@ -61,7 +137,9 @@ class MailController extends MainController
      */
     public function outbox(): void
     {
-        if (!$this->isSessionValid()) return;
+        if (!$this->isSessionValid()) {
+            return;
+        }
 
         $iProfileId = (int) $this->session->get('member_id');
         $iPage = max(1, (int)($this->httpRequest->get('page', 'int') ?? 1));
@@ -90,7 +168,9 @@ class MailController extends MainController
      */
     public function trash(): void
     {
-        if (!$this->isSessionValid()) return;
+        if (!$this->isSessionValid()) {
+            return;
+        }
 
         $iProfileId = (int) $this->session->get('member_id');
         $iPage = max(1, (int)($this->httpRequest->get('page', 'int') ?? 1));
@@ -119,7 +199,9 @@ class MailController extends MainController
      */
     public function read(): void
     {
-        if (!$this->isSessionValid()) return;
+        if (!$this->isSessionValid()) {
+            return;
+        }
 
         $iProfileId = (int) $this->session->get('member_id');
         $iMsgId = (int) $this->httpRequest->get('id', 'int');
@@ -179,7 +261,9 @@ class MailController extends MainController
      */
     public function compose(): void
     {
-        if (!$this->isSessionValid()) return;
+        if (!$this->isSessionValid()) {
+            return;
+        }
 
         $iSenderId = (int) $this->session->get('member_id');
         $aData = json_decode(file_get_contents('php://input'), true);
@@ -244,7 +328,9 @@ class MailController extends MainController
      */
     public function setTrash(): void
     {
-        if (!$this->isSessionValid()) return;
+        if (!$this->isSessionValid()) {
+            return;
+        }
         $this->setMessageAction('trash');
     }
 
@@ -254,7 +340,9 @@ class MailController extends MainController
      */
     public function setRestore(): void
     {
-        if (!$this->isSessionValid()) return;
+        if (!$this->isSessionValid()) {
+            return;
+        }
         $this->setMessageAction('restore');
     }
 
@@ -264,7 +352,9 @@ class MailController extends MainController
      */
     public function setDelete(): void
     {
-        if (!$this->isSessionValid()) return;
+        if (!$this->isSessionValid()) {
+            return;
+        }
         $this->setMessageAction('delete');
     }
 
@@ -274,7 +364,9 @@ class MailController extends MainController
      */
     public function unreadCount(): void
     {
-        if (!$this->isSessionValid()) return;
+        if (!$this->isSessionValid()) {
+            return;
+        }
 
         $iProfileId = (int) $this->session->get('member_id');
         $iCount = MailCoreModel::countUnreadMsg($iProfileId);
@@ -338,7 +430,7 @@ class MailController extends MainController
     /**
      * Get avatar URL and approval status for a user.
      */
-    private function getAvatarData(string $sUsername, string $sFirstName): array
+    private function getAvatarData(string $sUsername, string $sFirstName, string $sSex = 'visitor'): array
     {
         if (empty($sUsername)) {
             return ['url' => PH7_URL_ROOT . 'templates/themes/base/img/icon/visitor_no_picture-150.svg', 'approved' => false];
@@ -349,7 +441,7 @@ class MailController extends MainController
             $iProfileId = $oUserModel->getId(null, $sUsername);
             if ($iProfileId) {
                 $oUser = $oUserModel->readProfile($iProfileId);
-                $sSex = strtolower($oUser->sex ?? 'visitor');
+                $sSex = strtolower($oUser->sex ?? $sSex);
                 if (!empty($oUser->avatar) && !empty($oUser->approvedAvatar)) {
                     return [
                         'url' => PH7_URL_DATA_SYS_MOD . 'user/avatar/img/' . $sUsername . '/' . $oUser->avatar,
@@ -361,7 +453,9 @@ class MailController extends MainController
             // Fall through to default
         }
 
-        $sSex = \PH7\GenderTypeUserCore::isGenderValid($sFirstName) ? strtolower($sFirstName) : 'visitor';
+        if (!\PH7\GenderTypeUserCore::isGenderValid($sSex)) {
+            $sSex = 'visitor';
+        }
         return ['url' => PH7_URL_ROOT . 'templates/themes/base/img/icon/' . $sSex . '_no_picture-150.svg', 'approved' => false];
     }
 

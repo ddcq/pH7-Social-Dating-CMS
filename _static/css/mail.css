@@ -19,23 +19,67 @@ body {
 
 .skeleton-line-lg { height: 3rem; margin-bottom: 0.5rem; }
 
-.mail-row {
-    transition: background-color 0.15s ease;
+.thread-messages {
+    scroll-behavior: smooth;
 }
 
-.mail-row:hover {
+.chat-bubble {
+    padding: 0.625rem 0.875rem;
+    border-radius: var(--rounded-box, 1rem);
+    position: relative;
+    word-break: break-word;
+}
+
+.chat-bubble.chat-bubble-primary {
+    border-bottom-right-radius: 0.25rem;
+}
+
+.chat-bubble:not(.chat-bubble-primary) {
+    border-bottom-left-radius: 0.25rem;
+}
+
+.thread-messages {
+    scrollbar-width: thin;
+    scrollbar-color: oklch(var(--nc) / 0.2) transparent;
+}
+
+.thread-messages::-webkit-scrollbar {
+    width: 6px;
+}
+
+.thread-messages::-webkit-scrollbar-thumb {
+    background: oklch(var(--nc) / 0.2);
+    border-radius: 3px;
+}
+
+.conv-row {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+}
+
+.conv-row:hover {
     background-color: oklch(var(--b2));
 }
 
-.mail-row.unread {
-    background-color: oklch(var(--pc) / 0.04);
+.conv-row .conv-body {
+    flex: 1;
+    min-width: 0;
 }
 
-.mail-row.unread:hover {
-    background-color: oklch(var(--pc) / 0.07);
+.conv-row:hover .conv-trash {
+    opacity: 1;
 }
 
-.mail-message-body {
-    white-space: pre-wrap;
-    line-height: 1.6;
+.conv-row .conv-trash {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+@media (hover: none) {
+    .conv-row .conv-trash {
+        opacity: 1;
+    }
 }

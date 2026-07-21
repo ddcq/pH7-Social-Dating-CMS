@@ -219,7 +219,6 @@ final class Server
                 curl_setopt($rCurl, CURLOPT_FOLLOWLOCATION, true);
                 curl_setopt($rCurl, CURLOPT_URL, $sUrl);
                 $mData = curl_exec($rCurl);
-                curl_close($rCurl);
 
                 return is_string($mData) ? $mData : '';
             }

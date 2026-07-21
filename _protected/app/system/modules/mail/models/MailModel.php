@@ -295,6 +295,135 @@ class MailModel extends MailCoreModel
     }
 
     /**
+     * Get all conversations grouped by the other party.
+     * Returns the last message per conversation, sorted by most recent.
+     *
+     * @param int $iProfileId The current user's profile ID
+     *
+     * @return array
+     */
+    public function getConversations($iProfileId)
+    {
+        $iProfileId = (int) $iProfileId;
+
+        $rStmt = Db::getInstance()->prepare(
+            'SELECT msg.*, m.profileId, m.username, m.firstName, m.sex FROM' . Db::prefix(DbTableName::MESSAGE) .
+            'AS msg LEFT JOIN ' . Db::prefix(DbTableName::MEMBER) . 'AS m ON (' .
+            'IF(msg.sender = :profileId, msg.recipient, msg.sender) = m.profileId' .
+            ') WHERE (msg.sender = :profileId2 OR msg.recipient = :profileId3)' .
+            ' AND NOT FIND_IN_SET(IF(msg.sender = :profileId4, \'sender\', \'recipient\'), msg.toDelete)' .
+            ' AND NOT (msg.recipient = :profileId5 AND FIND_IN_SET(\'recipient\', msg.trash))' .
+            ' ORDER BY msg.sendDate DESC'
+        );
+
+        $rStmt->bindValue(':profileId', $iProfileId, PDO::PARAM_INT);
+        $rStmt->bindValue(':profileId2', $iProfileId, PDO::PARAM_INT);
+        $rStmt->bindValue(':profileId3', $iProfileId, PDO::PARAM_INT);
+        $rStmt->bindValue(':profileId4', $iProfileId, PDO::PARAM_INT);
+        $rStmt->bindValue(':profileId5', $iProfileId, PDO::PARAM_INT);
+        $rStmt->execute();
+
+        $aAllMsgs = $rStmt->fetchAll(PDO::FETCH_OBJ);
+        Db::free($rStmt);
+
+        $aConversations = [];
+        foreach ($aAllMsgs as $oMsg) {
+            $iOtherId = ((int) $oMsg->sender === $iProfileId) ? (int) $oMsg->recipient : (int) $oMsg->sender;
+
+            if (isset($aConversations[$iOtherId])) {
+                continue;
+            }
+
+            $bIsFromOther = (int) $oMsg->sender !== $iProfileId;
+            $aConversations[$iOtherId] = [
+                'profile_id' => $iOtherId,
+                'username' => $oMsg->username ?? '',
+                'first_name' => $oMsg->firstName ?? '',
+                'sex' => strtolower($oMsg->sex ?? 'visitor'),
+                'last_message' => mb_substr($oMsg->message ?? '', 0, 80),
+                'last_date' => $oMsg->sendDate ?? '',
+                'last_message_id' => (int) $oMsg->messageId,
+                'is_unread' => $bIsFromOther && (int) $oMsg->status === self::UNREAD_STATUS,
+                'needs_reply' => $bIsFromOther,
+            ];
+        }
+
+        return array_values($aConversations);
+    }
+
+    /**
+     * Get all messages between two users (conversation thread).
+     *
+     * @param int $iProfileId The current user's profile ID
+     * @param int $iOtherId The other user's profile ID
+     *
+     * @return array
+     */
+    public function getConversationThread($iProfileId, $iOtherId)
+    {
+        $iProfileId = (int) $iProfileId;
+        $iOtherId = (int) $iOtherId;
+
+        $rStmt = Db::getInstance()->prepare(
+            'SELECT msg.* FROM' . Db::prefix(DbTableName::MESSAGE) .
+            'AS msg' .
+            ' WHERE ((msg.sender = :sender AND msg.recipient = :recipient)' .
+            ' OR (msg.sender = :sender2 AND msg.recipient = :recipient2))' .
+            ' AND NOT FIND_IN_SET(IF(msg.sender = :sender3, \'sender\', \'recipient\'), msg.toDelete)' .
+            ' AND NOT (msg.recipient = :sender4 AND FIND_IN_SET(\'recipient\', msg.trash))' .
+            ' ORDER BY msg.sendDate ASC'
+        );
+
+        $rStmt->bindValue(':sender', $iProfileId, PDO::PARAM_INT);
+        $rStmt->bindValue(':recipient', $iOtherId, PDO::PARAM_INT);
+        $rStmt->bindValue(':sender2', $iOtherId, PDO::PARAM_INT);
+        $rStmt->bindValue(':recipient2', $iProfileId, PDO::PARAM_INT);
+        $rStmt->bindValue(':sender3', $iProfileId, PDO::PARAM_INT);
+        $rStmt->bindValue(':sender4', $iProfileId, PDO::PARAM_INT);
+        $rStmt->execute();
+
+        $aMsgs = $rStmt->fetchAll(PDO::FETCH_OBJ);
+        Db::free($rStmt);
+
+        $aResult = [];
+        foreach ($aMsgs as $oMsg) {
+            $aResult[] = [
+                'message_id' => (int) $oMsg->messageId,
+                'sender_id' => (int) $oMsg->sender,
+                'recipient_id' => (int) $oMsg->recipient,
+                'message' => $oMsg->message ?? '',
+                'title' => $oMsg->title ?? '',
+                'send_date' => $oMsg->sendDate ?? '',
+                'is_read' => (int) $oMsg->status === self::READ_STATUS,
+                'is_mine' => (int) $oMsg->sender === $iProfileId,
+            ];
+        }
+
+        return $aResult;
+    }
+
+    /**
+     * Mark all unread messages from a specific sender as read.
+     *
+     * @param int $iRecipient The recipient (current user)
+     * @param int $iSender The sender (other user)
+     */
+    public function markConversationRead($iRecipient, $iSender)
+    {
+        $rStmt = Db::getInstance()->prepare(
+            'UPDATE' . Db::prefix(DbTableName::MESSAGE) . 'SET status = :status' .
+            ' WHERE sender = :sender AND recipient = :recipient AND status = :status2' .
+            ' AND NOT FIND_IN_SET(\'recipient\', toDelete) LIMIT 50'
+        );
+        $rStmt->bindValue(':status', self::READ_STATUS, PDO::PARAM_INT);
+        $rStmt->bindValue(':status2', self::UNREAD_STATUS, PDO::PARAM_INT);
+        $rStmt->bindValue(':sender', (int) $iSender, PDO::PARAM_INT);
+        $rStmt->bindValue(':recipient', (int) $iRecipient, PDO::PARAM_INT);
+        $rStmt->execute();
+        Db::free($rStmt);
+    }
+
+    /**
      * Check Duplicate Contents.
      *
      * @param int $iSenderId Sender's ID
