@@ -1,0 +1,106 @@
+---
+import BaseLayout from '../../layouts/base.astro';
+import Navbar from '../../components/navbar.astro';
+import Footer from '../../components/footer.astro';
+import '../../css/main.css';
+---
+
+<BaseLayout title="Rechercher" description="Rechercher dans les discussions.">
+<Navbar />
+
+<main class="flex-1 py-16 md:py-20">
+    <div class="max-w-3xl mx-auto px-6">
+
+        <h1 class="text-2xl md:text-3xl font-bold text-dark flex items-center gap-2 mb-6">
+            <i data-lucide="search" class="w-7 h-7 text-primary"></i> Rechercher dans les forums
+        </h1>
+
+        <div class="bg-white rounded-2xl shadow-premium p-6 mb-6">
+            <div class="flex gap-3">
+                <input id="search-input" placeholder="Rechercher un sujet…"
+                    class="flex-1 px-4 py-3 rounded-xl border border-border bg-white text-dark text-sm outline-none transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary/10 placeholder:text-gray/50"
+                    onkeydown="if(event.key==='Enter')doSearch()">
+                <button onclick="doSearch()" class="px-5 py-3 bg-primary text-white rounded-full text-sm font-semibold hover:bg-hover transition-colors shrink-0">
+                    <i data-lucide="search" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="search-error" class="hidden bg-white rounded-2xl shadow-premium p-8 text-center">
+            <p class="text-red-500 text-sm" id="search-error-msg"></p>
+        </div>
+
+        <div id="search-empty" class="hidden bg-white rounded-2xl shadow-premium p-10 text-center">
+            <p class="text-gray text-sm">Entrez un terme pour rechercher.</p>
+        </div>
+
+        <div id="search-results" class="hidden space-y-3"></div>
+        <div id="search-pagination" class="flex justify-center gap-2 mt-6"></div>
+
+    </div>
+</main>
+
+<Footer />
+
+<script is:inline>
+(function() {
+    var inputEl = document.getElementById('search-input');
+    var resEl = document.getElementById('search-results');
+    var errEl = document.getElementById('search-error');
+    var emptyEl = document.getElementById('search-empty');
+    var pagEl = document.getElementById('search-pagination');
+    var currentPage = 1;
+    var lastQuery = '';
+
+    function show(el) { el.classList.remove('hidden'); }
+    function hide(el) { el.classList.add('hidden'); }
+    function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+    function timeAgo(s) {
+        if (!s) return '';
+        var diff = (Date.now() - new Date(s).getTime()) / 1000;
+        if (diff < 60) return 'à l\'instant';
+        if (diff < 3600) return Math.floor(diff/60) + ' min';
+        if (diff < 86400) return Math.floor(diff/3600) + 'h';
+        return Math.floor(diff/86400) + 'j';
+    }
+
+    window.doSearch = function(page) {
+        var q = inputEl.value.trim();
+        if (!q) return;
+        lastQuery = q;
+        currentPage = page || 1;
+        hide(errEl); hide(emptyEl); hide(resEl);
+        resEl.innerHTML = '<div class="space-y-3">' + Array(3).fill('<div class="bg-white rounded-2xl shadow-premium p-5"><div class="skeleton skeleton-title" style="width:60%"></div><div class="skeleton skeleton-text-sm mt-2" style="width:40%"></div></div>').join('') + '</div>';
+        show(resEl);
+        fetch('/oauth2/forum/search?q=' + encodeURIComponent(q) + '&page=' + currentPage, { credentials: 'same-origin' })
+            .then(function(r) { if (r.status === 401) { window.location.href = '/login'; return; } return r.json(); })
+            .then(function(d) {
+                if (!d || d.status !== 'success') { document.getElementById('search-error-msg').textContent = d.message || 'Erreur'; show(errEl); hide(resEl); return; }
+                if (!d.topics || d.topics.length === 0) { show(emptyEl); hide(resEl); return; }
+                resEl.innerHTML = d.topics.map(function(t) {
+                    return '<a href="/forum/topic/' + t.topicId + '" class="block bg-white rounded-2xl shadow-premium p-5 hover:shadow-premium-lg transition-shadow no-underline group">' +
+                        '<h3 class="font-semibold text-dark group-hover:text-primary transition-colors">' + esc(t.title) + '</h3>' +
+                        '<p class="text-xs text-gray mt-1">' + esc(t.forumName) + ' · ' + esc(t.username) + ' · ' + timeAgo(t.createdDate) + '</p>' +
+                    '</a>';
+                }).join('');
+                show(resEl);
+                renderPagination(d.current_page, d.total_pages);
+            })
+            .catch(function(e) { document.getElementById('search-error-msg').textContent = e.message; show(errEl); hide(resEl); });
+    };
+
+    function renderPagination(cur, total) {
+        if (total <= 1) { pagEl.innerHTML = ''; return; }
+        var html = '';
+        if (cur > 1) html += '<button onclick="doSearch(' + (cur-1) + ')" class="px-3 py-1.5 rounded-lg border border-border text-sm text-gray hover:text-primary hover:border-primary transition-colors">←</button>';
+        for (var i = 1; i <= total; i++) {
+            html += '<button onclick="doSearch(' + i + ')" class="px-3 py-1.5 rounded-lg text-sm font-medium ' + (i === cur ? 'bg-primary text-white' : 'border border-border text-gray hover:text-primary hover:border-primary') + ' transition-colors">' + i + '</button>';
+        }
+        if (cur < total) html += '<button onclick="doSearch(' + (cur+1) + ')" class="px-3 py-1.5 rounded-lg border border-border text-sm text-gray hover:text-primary hover:border-primary transition-colors">→</button>';
+        pagEl.innerHTML = html;
+    }
+
+    show(emptyEl);
+})();
+</script>
+</BaseLayout>

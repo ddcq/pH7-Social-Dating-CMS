@@ -1,0 +1,247 @@
+---
+import BaseLayout from '../layouts/base.astro';
+import Navbar from '../components/navbar.astro';
+import Footer from '../components/footer.astro';
+import '../css/main.css';
+---
+
+<BaseLayout title="Créer un album" description="Créez un nouvel album photo pour partager vos moments.">
+<Navbar />
+
+<main class="flex-1 py-16 md:py-20">
+    <div class="max-w-3xl mx-auto px-6">
+
+        <!-- Hero Section -->
+        <div class="text-center mb-10 anim-reveal">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 mb-4 rounded-full bg-primary/10 text-primary text-sm font-semibold">
+                <i data-lucide="folder-plus" class="w-4 h-4"></i>
+                Nouvel album
+            </div>
+            <h1 class="text-[2.2rem] lg:text-[3rem] font-bold text-dark leading-[1.12] tracking-tight mb-4">
+                <span class="text-gradient-primary">Créer un album</span>
+            </h1>
+            <p class="text-gray text-base md:text-lg leading-relaxed max-w-xl mx-auto">
+                Donnez un nom à votre album, ajoutez une description et choisissez une photo de couverture.
+            </p>
+        </div>
+
+        <!-- Form Card -->
+        <div class="bg-white rounded-2xl shadow-premium p-8 md:p-10 anim-reveal">
+            <form id="form-add-album" enctype="multipart/form-data" class="space-y-6">
+
+                <!-- Album Name -->
+                <div>
+                    <label for="album-name" class="block text-sm font-semibold text-dark mb-2">
+                        Nom de l'album <span class="text-primary">*</span>
+                    </label>
+                    <input type="text" id="album-name" name="name" required maxlength="100"
+                        placeholder="Ex: Vacances d'été, Souvenirs de famille..."
+                        class="w-full px-4 py-3 rounded-xl border border-border bg-bg text-dark text-[0.95rem] outline-none transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary/10 placeholder:text-gray/50">
+                </div>
+
+                <!-- Album Description -->
+                <div>
+                    <label for="album-description" class="block text-sm font-semibold text-dark mb-2">
+                        Description
+                    </label>
+                    <textarea id="album-description" name="description" rows="3" maxlength="500"
+                        placeholder="Décrivez brièvement le contenu de cet album..."
+                        class="w-full px-4 py-3 rounded-xl border border-border bg-bg text-dark text-[0.95rem] outline-none transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary/10 placeholder:text-gray/50 resize-none"></textarea>
+                    <p class="text-xs text-gray/60 mt-1.5">Optionnel — 500 caractères max</p>
+                </div>
+
+                <!-- Thumbnail Upload -->
+                <div>
+                    <label class="block text-sm font-semibold text-dark mb-2">
+                        Photo de couverture <span class="text-primary">*</span>
+                    </label>
+                    <div id="drop-zone"
+                        class="relative flex flex-col items-center justify-center gap-3 p-8 rounded-xl border-2 border-dashed border-border bg-bg/50 cursor-pointer transition-all duration-300 hover:border-primary hover:bg-primary/5">
+                        <input type="file" id="album-file" name="album" accept="image/*" required
+                            class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+                        <div id="drop-placeholder" class="flex flex-col items-center gap-2 pointer-events-none">
+                            <div class="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center">
+                                <i data-lucide="upload-cloud" class="w-7 h-7 text-primary"></i>
+                            </div>
+                            <p class="text-sm text-dark font-medium">Glissez une image ici ou cliquez pour parcourir</p>
+                            <p class="text-xs text-gray/60">JPG, PNG, GIF — Max 5 Mo</p>
+                        </div>
+                        <div id="drop-preview" class="hidden flex-col items-center gap-2 pointer-events-none">
+                            <img id="preview-img" class="w-24 h-24 object-cover rounded-lg shadow-md" alt="Aperçu">
+                            <p id="preview-name" class="text-xs text-dark font-medium truncate max-w-[200px]"></p>
+                            <p id="preview-size" class="text-xs text-gray/60"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Error Message -->
+                <div id="error-msg" class="hidden p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+                </div>
+
+                <!-- Success Message -->
+                <div id="success-msg" class="hidden p-4 rounded-xl bg-green-50 border border-green-200 text-green-700 text-sm">
+                </div>
+
+                <!-- Submit -->
+                <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                    <a href="/photo-gallery"
+                        class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-border text-dark text-[0.9rem] font-semibold hover:bg-bg transition-colors">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        Retour
+                    </a>
+                    <button type="submit" id="btn-submit"
+                        class="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 bg-primary text-white rounded-xl text-[0.9rem] font-semibold btn-spring btn-shimmer glow-primary hover:bg-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                        <i data-lucide="folder-plus" class="w-4 h-4"></i>
+                        <span id="btn-text">Créer l'album</span>
+                        <svg id="btn-spinner" class="hidden animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
+                            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" class="opacity-25"></circle>
+                            <path d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" fill="currentColor" class="opacity-75"></path>
+                        </svg>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</main>
+
+<Footer />
+
+<style>
+    .drop-active {
+        border-color: var(--color-primary, #F46A84) !important;
+        background: rgba(244, 106, 132, 0.08) !important;
+    }
+</style>
+
+<link rel="stylesheet" href="/_static/css/photo-gallery.css">
+
+<script>
+    import { initScrollReveal } from '../lib/scroll-reveal.js';
+    document.addEventListener('DOMContentLoaded', initScrollReveal);
+</script>
+
+<script is:inline>
+(function () {
+    var form = document.getElementById('form-add-album');
+    var fileInput = document.getElementById('album-file');
+    var dropZone = document.getElementById('drop-zone');
+    var placeholder = document.getElementById('drop-placeholder');
+    var preview = document.getElementById('drop-preview');
+    var previewImg = document.getElementById('preview-img');
+    var previewName = document.getElementById('preview-name');
+    var previewSize = document.getElementById('preview-size');
+    var errorDiv = document.getElementById('error-msg');
+    var successDiv = document.getElementById('success-msg');
+    var btnSubmit = document.getElementById('btn-submit');
+    var btnText = document.getElementById('btn-text');
+    var btnSpinner = document.getElementById('btn-spinner');
+
+    function formatSize(bytes) {
+        if (bytes < 1024) return bytes + ' o';
+        if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' Ko';
+        return (bytes / 1048576).toFixed(1) + ' Mo';
+    }
+
+    function showFile(file) {
+        if (!file || !file.type.startsWith('image/')) return;
+        previewImg.src = URL.createObjectURL(file);
+        previewName.textContent = file.name;
+        previewSize.textContent = formatSize(file.size);
+        placeholder.classList.add('hidden');
+        preview.classList.remove('hidden');
+        preview.classList.add('flex');
+    }
+
+    fileInput.addEventListener('change', function () {
+        if (this.files && this.files[0]) showFile(this.files[0]);
+    });
+
+    ['dragenter', 'dragover'].forEach(function (evt) {
+        dropZone.addEventListener(evt, function (e) {
+            e.preventDefault();
+            dropZone.classList.add('drop-active');
+        });
+    });
+
+    ['dragleave', 'drop'].forEach(function (evt) {
+        dropZone.addEventListener(evt, function (e) {
+            e.preventDefault();
+            dropZone.classList.remove('drop-active');
+        });
+    });
+
+    dropZone.addEventListener('drop', function (e) {
+        var files = e.dataTransfer.files;
+        if (files && files[0]) {
+            fileInput.files = files;
+            showFile(files[0]);
+        }
+    });
+
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        errorDiv.classList.add('hidden');
+        successDiv.classList.add('hidden');
+
+        var name = document.getElementById('album-name').value.trim();
+        var file = fileInput.files[0];
+
+        if (!name) {
+            errorDiv.textContent = 'Veuillez entrer un nom pour l\'album.';
+            errorDiv.classList.remove('hidden');
+            return;
+        }
+        if (!file) {
+            errorDiv.textContent = 'Veuillez sélectionner une photo de couverture.';
+            errorDiv.classList.remove('hidden');
+            return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+            errorDiv.textContent = 'Le fichier est trop volumineux (max 5 Mo).';
+            errorDiv.classList.remove('hidden');
+            return;
+        }
+
+        btnSubmit.disabled = true;
+        btnText.textContent = 'Création en cours...';
+        btnSpinner.classList.remove('hidden');
+
+        var fd = new FormData();
+        fd.append('name', name);
+        fd.append('description', document.getElementById('album-description').value.trim());
+        fd.append('album', file);
+
+        fetch('/api/photo-gallery/create', {
+            method: 'POST',
+            body: fd,
+            credentials: 'same-origin'
+        })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+            if (data.status === 'success') {
+                successDiv.textContent = 'Album créé avec succès ! Redirection...';
+                successDiv.classList.remove('hidden');
+                setTimeout(function () {
+                    window.location.href = '/photo-gallery';
+                }, 1500);
+            } else {
+                errorDiv.textContent = data.message || 'Une erreur est survenue.';
+                errorDiv.classList.remove('hidden');
+                btnSubmit.disabled = false;
+                btnText.textContent = 'Créer l\'album';
+                btnSpinner.classList.add('hidden');
+            }
+        })
+        .catch(function () {
+            errorDiv.textContent = 'Erreur réseau. Veuillez réessayer.';
+            errorDiv.classList.remove('hidden');
+            btnSubmit.disabled = false;
+            btnText.textContent = 'Créer l\'album';
+            btnSpinner.classList.add('hidden');
+        });
+    });
+})();
+</script>
+</BaseLayout>

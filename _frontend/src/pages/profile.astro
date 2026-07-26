@@ -1,0 +1,356 @@
+---
+import BaseLayout from '../layouts/base.astro';
+import Navbar from '../components/navbar.astro';
+import Footer from '../components/footer.astro';
+import '../css/main.css';
+---
+
+<BaseLayout title="Mon profil" description="Gérez votre profil ddSeekYou.">
+<Navbar />
+
+<main class="flex-1 py-16 md:py-20">
+    <div class="max-w-4xl mx-auto px-6">
+        <div class="bg-white rounded-[24px] md:rounded-[30px] shadow-premium p-6 sm:p-8 md:p-10 card-hover">
+
+            <!-- Loading skeleton -->
+            <div id="profile-skeleton">
+                <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6">
+                    <div class="skeleton-avatar shrink-0"></div>
+                    <div class="flex-1 w-full space-y-3">
+                        <div class="skeleton skeleton-title"></div>
+                        <div class="skeleton skeleton-text"></div>
+                        <div class="skeleton skeleton-text-sm"></div>
+                        <div class="skeleton skeleton-text-sm"></div>
+                    </div>
+                </div>
+                <div class="section-divider my-6"></div>
+                <div class="space-y-3">
+                    <div class="skeleton skeleton-title" style="width:30%"></div>
+                    <div class="skeleton skeleton-text"></div>
+                    <div class="skeleton skeleton-text"></div>
+                    <div class="skeleton skeleton-text-sm" style="width:50%"></div>
+                </div>
+                <div class="section-divider my-6"></div>
+                <div class="flex gap-4">
+                    <div class="skeleton skeleton-text-sm" style="width:25%"></div>
+                    <div class="skeleton skeleton-text-sm" style="width:30%"></div>
+                </div>
+            </div>
+
+            <!-- Error state -->
+            <div id="profile-error" class="hidden text-center py-12">
+                <div class="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-5">
+                    <i data-lucide="alert-triangle" class="w-7 h-7 text-primary"></i>
+                </div>
+                <p class="text-gray mb-5" id="profile-error-msg"></p>
+                <a href="/login"
+                    class="inline-flex items-center justify-center gap-2 px-6 py-3 bg-primary text-white rounded-full text-[0.9rem] font-semibold btn-spring btn-shimmer glow-primary hover:bg-hover transition-colors no-underline">
+                    Go to Login
+                </a>
+            </div>
+
+            <!-- Profile view -->
+            <div id="profile-view" class="hidden">
+                <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6">
+                    <div class="shrink-0">
+                        <div class="w-36 h-36 rounded-full ring ring-primary ring-offset-2 ring-offset-white overflow-hidden">
+                            <img id="pv-avatar" src="" alt="avatar" class="object-cover w-full h-full"
+                                onerror="this.src='/_static/img/avatar-placeholder.svg'">
+                        </div>
+                    </div>
+                    <div class="flex-1 text-center sm:text-left">
+                        <h1 class="text-2xl font-bold text-dark" id="pv-username"></h1>
+                        <p class="text-lg text-gray mt-1" id="pv-fullname"></p>
+                        <div class="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-gray/70 text-sm">
+                            <span id="pv-sex-age"></span>
+                            <span id="pv-location" class="hidden"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-divider my-6"></div>
+
+                <div>
+                    <h2 class="text-lg font-semibold text-dark mb-2">About Me</h2>
+                    <p class="text-gray whitespace-pre-wrap leading-relaxed" id="pv-description"></p>
+                </div>
+
+                <div class="section-divider my-6"></div>
+
+                <div class="flex flex-wrap gap-x-6 gap-y-2 text-sm text-gray/60">
+                    <span id="pv-joined"></span>
+                    <span id="pv-active"></span>
+                </div>
+
+                <div class="section-divider my-6"></div>
+
+                <div class="flex justify-end gap-3">
+                    <button onclick="showEdit()"
+                        class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-primary text-white rounded-full text-[0.9rem] font-semibold btn-spring btn-shimmer glow-primary hover:bg-hover transition-colors">
+                        Edit Profile
+                    </button>
+                </div>
+            </div>
+
+            <!-- Profile edit -->
+            <div id="profile-edit" class="hidden">
+                <div id="pe-error" class="hidden mb-6 p-4 rounded-xl border border-red-300 bg-red-50 text-red-600 text-sm">
+                    <span id="pe-error-msg"></span>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6 mb-6">
+                    <div class="shrink-0 relative">
+                        <div class="w-36 h-36 rounded-full ring ring-primary ring-offset-2 ring-offset-white overflow-hidden">
+                            <img id="pe-avatar" src="" alt="avatar" class="object-cover w-full h-full"
+                                onerror="this.src='/_static/img/avatar-placeholder.svg'">
+                        </div>
+                        <label class="absolute bottom-0 right-0 w-9 h-9 rounded-full bg-primary text-white flex items-center justify-center shadow-lg cursor-pointer hover:bg-hover transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                            <input type="file" accept="image/*" id="pe-avatar-input" class="hidden">
+                        </label>
+                        <button id="pe-avatar-cancel" class="hidden absolute bottom-0 left-0 w-9 h-9 rounded-full bg-amber-500 text-white flex items-center justify-center shadow-lg hover:bg-amber-600 transition-colors" aria-label="Cancel">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="flex-1 w-full">
+                        <h1 class="text-2xl font-bold text-dark text-center sm:text-left" id="pe-username"></h1>
+                        <p class="text-sm text-gray/60 mt-1">Click the camera icon to change your profile photo</p>
+                    </div>
+                </div>
+
+                <div class="section-divider my-6"></div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="flex flex-col gap-1.5">
+                        <label for="pe-firstName" class="text-sm font-medium text-dark">First Name</label>
+                        <input name="firstName" id="pe-firstName"
+                            class="w-full px-4 py-3 rounded-xl border border-border bg-white text-dark text-[0.95rem] outline-none transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary/10">
+                    </div>
+                    <div class="flex flex-col gap-1.5">
+                        <label for="pe-lastName" class="text-sm font-medium text-dark">Last Name</label>
+                        <input name="lastName" id="pe-lastName"
+                            class="w-full px-4 py-3 rounded-xl border border-border bg-white text-dark text-[0.95rem] outline-none transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary/10">
+                    </div>
+                </div>
+
+                <div class="section-divider my-6"></div>
+
+                <div class="mb-4">
+                    <span class="text-sm font-medium text-dark mb-2 block">Sex</span>
+                    <div class="flex gap-4" id="pe-sex-group">
+                        <label class="flex items-center gap-3 cursor-pointer">
+                            <input type="radio" name="sex" value="male" class="w-5 h-5 border-border text-primary focus:ring-primary/20 accent-primary">
+                            <span class="text-sm text-dark">Man</span>
+                        </label>
+                        <label class="flex items-center gap-3 cursor-pointer">
+                            <input type="radio" name="sex" value="female" class="w-5 h-5 border-border text-primary focus:ring-primary/20 accent-primary">
+                            <span class="text-sm text-dark">Woman</span>
+                        </label>
+                        <label class="flex items-center gap-3 cursor-pointer">
+                            <input type="radio" name="sex" value="couple" class="w-5 h-5 border-border text-primary focus:ring-primary/20 accent-primary">
+                            <span class="text-sm text-dark">Couple</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <span class="text-sm font-medium text-dark mb-2 block">Interested In</span>
+                    <div class="flex gap-4" id="pe-matchsex-group">
+                        <label class="flex items-center gap-3 cursor-pointer">
+                            <input type="checkbox" value="male" class="w-5 h-5 rounded-lg border-border text-primary focus:ring-primary/20 accent-primary pe-matchsex">
+                            <span class="text-sm text-dark">Man</span>
+                        </label>
+                        <label class="flex items-center gap-3 cursor-pointer">
+                            <input type="checkbox" value="female" class="w-5 h-5 rounded-lg border-border text-primary focus:ring-primary/20 accent-primary pe-matchsex">
+                            <span class="text-sm text-dark">Woman</span>
+                        </label>
+                        <label class="flex items-center gap-3 cursor-pointer">
+                            <input type="checkbox" value="couple" class="w-5 h-5 rounded-lg border-border text-primary focus:ring-primary/20 accent-primary pe-matchsex">
+                            <span class="text-sm text-dark">Couple</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="section-divider my-6"></div>
+
+                <div class="flex flex-col gap-1.5 mb-2">
+                    <label for="pe-description" class="text-sm font-medium text-dark">About Me</label>
+                    <textarea name="description" id="pe-description" rows="5"
+                        class="w-full px-4 py-3 rounded-xl border border-border bg-white text-dark text-[0.95rem] outline-none transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary/10 placeholder:text-gray/50"
+                        placeholder="Tell us about yourself..."></textarea>
+                </div>
+
+                <div class="section-divider my-6"></div>
+
+                <div class="flex justify-end gap-3">
+                    <button onclick="cancelEdit()" id="pe-cancel-btn"
+                        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-border bg-white text-gray font-medium text-[0.9rem] transition-all duration-300 hover:border-primary/30 hover:shadow-md hover:-translate-y-0.5">
+                        Cancel
+                    </button>
+                    <button onclick="saveProfile()" id="pe-save-btn"
+                        class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-primary text-white rounded-full text-[0.9rem] font-semibold btn-spring btn-shimmer glow-primary hover:bg-hover transition-colors">
+                        Save
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</main>
+
+<Footer />
+
+<script>
+    import { show, hide, formatDateLong, timeAgo } from '../lib/dom.js';
+    import { apiFetch, apiPostForm, apiPut } from '../lib/api.js';
+    import u from 'umbrellajs';
+
+    const SEX_LABELS = { male: 'Man', female: 'Woman', couple: 'Couple' };
+    let profile = null;
+
+    function renderView() {
+        const p = profile;
+        const sexLabel = SEX_LABELS[p.sex] || p.sex || '';
+        const parts = [];
+        if (sexLabel) parts.push(sexLabel);
+        if (p.age > 0) parts.push(p.age + ' yrs');
+        const fullname = [p.first_name, p.last_name].filter(Boolean).join(' ') || p.username;
+        const loc = [p.city, p.country].filter(Boolean).join(', ');
+
+        u('#pv-avatar').attr('src', p.avatar_url || '/_static/img/avatar-placeholder.svg');
+        u('#pv-username').text('@' + p.username);
+        u('#pv-fullname').text(fullname);
+        u('#pv-sex-age').text(parts.join(', '));
+        if (loc) { u('#pv-location').text('\uD83D\uDCCD ' + loc).removeClass('hidden'); }
+        else { u('#pv-location').addClass('hidden'); }
+        u('#pv-description').text(p.description || 'No description yet.');
+        u('#pv-joined').text('\uD83D\uDCC5 Member since ' + formatDateLong(p.join_date));
+        u('#pv-active').text('\u23F1 Last active ' + timeAgo(p.last_activity));
+    }
+
+    function populateEdit() {
+        const p = profile;
+        const avatarUrl = p.avatar_url || '/_static/img/avatar-placeholder.svg';
+        u('#pe-avatar').attr('src', avatarUrl);
+        originalAvatarUrl = avatarUrl;
+        u('#pe-avatar-input').first().value = '';
+        u('#pe-avatar-cancel').addClass('hidden');
+        u('#pe-username').text('@' + p.username);
+        u('#pe-firstName').first().value = p.first_name || '';
+        u('#pe-lastName').first().value = p.last_name || '';
+        u('#pe-description').first().value = p.description || '';
+
+        u('#pe-sex-group input[type=radio]').each(r => { r.checked = r.value === p.sex; });
+
+        const matchSex = (p.match_sex || '').split(',').filter(Boolean);
+        u('.pe-matchsex').each(cb => { cb.checked = matchSex.includes(cb.value); });
+    }
+
+    window.showEdit = function() {
+        populateEdit();
+        hide('profile-view');
+        show('profile-edit');
+        hide('pe-error');
+    };
+
+    window.cancelEdit = function() {
+        hide('profile-edit');
+        show('profile-view');
+        hide('pe-error');
+    };
+
+    window.saveProfile = async function() {
+        const saveBtn = u('#pe-save-btn');
+        const cancelBtn = u('#pe-cancel-btn');
+        saveBtn.attr('disabled', true).text('Saving...');
+        cancelBtn.attr('disabled', true);
+        hide('pe-error');
+
+        try {
+            const avatarInput = u('#pe-avatar-input').first();
+            if (avatarInput.files[0]) {
+                const fd = new FormData();
+                fd.append('avatar', avatarInput.files[0]);
+                const avatarData = await apiPostForm('/oauth2/user/update-avatar', fd);
+                if (!avatarData) return;
+                profile.avatar_url = avatarData.avatar_url;
+            }
+
+            const selectedSex = u('#pe-sex-group input[type=radio]:checked').first();
+            const matchSex = [...u('.pe-matchsex:checked').nodes].map(cb => cb.value);
+
+            const body = {
+                firstName: u('#pe-firstName').first().value,
+                lastName: u('#pe-lastName').first().value,
+                sex: selectedSex ? selectedSex.value : '',
+                matchSex: matchSex,
+                description: u('#pe-description').first().value
+            };
+
+            const data = await apiPut('/oauth2/user/update-profile', body);
+            if (!data) return;
+
+            profile.first_name = data.first_name;
+            profile.last_name = data.last_name;
+            profile.sex = data.sex;
+            profile.match_sex = data.match_sex;
+            profile.description = data.description;
+            renderView();
+            hide('profile-edit');
+            show('profile-view');
+            u('#pe-avatar-cancel').addClass('hidden');
+            u('#pe-avatar-input').first().value = '';
+        } catch (err) {
+            u('#pe-error-msg').text('Network error. Please try again.');
+            show('pe-error');
+        }
+        saveBtn.attr('disabled', false).text('Save');
+        cancelBtn.attr('disabled', false);
+    };
+
+    async function loadProfile() {
+        try {
+            const data = await apiFetch('/oauth2/user/profile');
+            if (!data) return;
+            profile = data;
+            hide('profile-skeleton');
+            renderView();
+            show('profile-view');
+            if (new URLSearchParams(window.location.search).get('edit') === '1') {
+                showEdit();
+            }
+        } catch (err) {
+            u('#profile-error-msg').text(err.message || 'Network error. Please try again.');
+            hide('profile-skeleton');
+            show('profile-error');
+        }
+    }
+
+    loadProfile();
+
+    let originalAvatarUrl = '';
+
+    u('#pe-avatar-input').on('change', (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            originalAvatarUrl = u('#pe-avatar').first().src;
+            u('#pe-avatar').attr('src', URL.createObjectURL(file));
+            u('#pe-avatar-cancel').removeClass('hidden');
+        }
+    });
+
+    u('#pe-avatar-cancel').on('click', (e) => {
+        e.preventDefault();
+        u('#pe-avatar').attr('src', originalAvatarUrl);
+        u('#pe-avatar-input').first().value = '';
+        u('#pe-avatar-cancel').addClass('hidden');
+    });
+</script>
+</BaseLayout>

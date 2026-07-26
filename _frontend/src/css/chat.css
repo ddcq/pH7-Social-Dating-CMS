@@ -1,0 +1,74 @@
+/* Chat page specific styles */
+
+#chat-iframe {
+    background: #FFF9F8;
+    transition: opacity 0.3s ease;
+}
+
+#chat-iframe[src=""] {
+    opacity: 0;
+}
+
+#chat-container {
+    animation: scaleIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Fullscreen mode */
+#chat-iframe:fullscreen {
+    width: 100vw;
+    height: 100vh;
+    border-radius: 0;
+}
+
+#chat-iframe:-webkit-full-screen {
+    width: 100vw;
+    height: 100vh;
+    border-radius: 0;
+}
+
+/* Online count pulse */
+@keyframes onlinePulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+}
+
+.online-pulse {
+    animation: onlinePulse 2s ease-in-out infinite;
+}
+
+/* Feature cards stagger */
+@media (prefers-reduced-motion: reduce) {
+    .anim-stagger > * {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* Chat container responsive */
+@media (max-width: 640px) {
+    #chat-container .p-4 {
+        padding: 1rem;
+    }
+    
+    #chat-iframe {
+        min-height: 400px;
+    }
+}
+
+/* Scrollbar styling for chat */
+#chat-iframe::-webkit-scrollbar {
+    width: 6px;
+}
+
+#chat-iframe::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+#chat-iframe::-webkit-scrollbar-thumb {
+    background: rgba(244, 106, 132, 0.2);
+    border-radius: 3px;
+}
+
+#chat-iframe::-webkit-scrollbar-thumb:hover {
+    background: rgba(244, 106, 132, 0.4);
+}

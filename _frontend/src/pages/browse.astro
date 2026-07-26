@@ -1,0 +1,273 @@
+---
+import BaseLayout from '../layouts/base.astro';
+import Navbar from '../components/navbar.astro';
+import Footer from '../components/footer.astro';
+import '../css/main.css';
+---
+
+<BaseLayout title="Explorer" description="Parcourez les profils sur ddSeekYou.">
+<Navbar />
+
+<main class="flex-1 py-16 md:py-20">
+    <div class="max-w-7xl mx-auto px-6">
+        <div class="flex flex-col lg:flex-row gap-8">
+
+            <!-- Filters sidebar -->
+            <aside class="lg:w-72 shrink-0">
+                <div class="bg-white rounded-[24px] shadow-premium p-6 sm:p-7 sticky top-24">
+                    <h2 class="font-semibold text-dark text-base sm:text-lg flex items-center gap-2 mb-5">
+                        <i data-lucide="sliders-horizontal" class="w-5 h-5 text-primary"></i> Filtres
+                    </h2>
+
+                    <div class="flex flex-col gap-4">
+                        <div class="flex flex-col gap-1.5">
+                            <label for="f-keyword" class="text-sm font-medium text-dark">Mot-clé</label>
+                            <input id="f-keyword" placeholder="Nom, ville…"
+                                class="w-full px-4 py-3 rounded-xl border border-border bg-white text-dark text-[0.95rem] outline-none transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary/10 placeholder:text-gray/50">
+                        </div>
+
+                        <div>
+                            <span class="text-sm font-medium text-dark mb-2 block">Je cherche</span>
+                            <div class="flex flex-col gap-2">
+                                <label class="flex items-center gap-3 cursor-pointer">
+                                    <input type="checkbox" name="sex" value="male" class="w-5 h-5 rounded-lg border-border text-primary focus:ring-primary/20 accent-primary">
+                                    <span class="text-sm text-dark">Homme</span>
+                                </label>
+                                <label class="flex items-center gap-3 cursor-pointer">
+                                    <input type="checkbox" name="sex" value="female" class="w-5 h-5 rounded-lg border-border text-primary focus:ring-primary/20 accent-primary">
+                                    <span class="text-sm text-dark">Femme</span>
+                                </label>
+                                <label class="flex items-center gap-3 cursor-pointer">
+                                    <input type="checkbox" name="sex" value="couple" class="w-5 h-5 rounded-lg border-border text-primary focus:ring-primary/20 accent-primary">
+                                    <span class="text-sm text-dark">Couple</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="flex flex-col gap-1.5">
+                                <label for="f-min-age" class="text-sm font-medium text-dark">Âge min</label>
+                                <input id="f-min-age" type="number" min="18" max="99"
+                                    class="w-full px-4 py-3 rounded-xl border border-border bg-white text-dark text-[0.95rem] outline-none transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary/10">
+                            </div>
+                            <div class="flex flex-col gap-1.5">
+                                <label for="f-max-age" class="text-sm font-medium text-dark">Âge max</label>
+                                <input id="f-max-age" type="number" min="18" max="99"
+                                    class="w-full px-4 py-3 rounded-xl border border-border bg-white text-dark text-[0.95rem] outline-none transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary/10">
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col gap-1.5">
+                            <label for="f-country" class="text-sm font-medium text-dark">Pays (code)</label>
+                            <input id="f-country" maxlength="2" placeholder="FR, US…"
+                                class="w-full px-4 py-3 rounded-xl border border-border bg-white text-dark text-[0.95rem] outline-none transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary/10 placeholder:text-gray/50 uppercase">
+                        </div>
+
+                        <div class="flex flex-col gap-1.5">
+                            <label for="f-city" class="text-sm font-medium text-dark">Ville</label>
+                            <input id="f-city"
+                                class="w-full px-4 py-3 rounded-xl border border-border bg-white text-dark text-[0.95rem] outline-none transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary/10 placeholder:text-gray/50">
+                        </div>
+
+                        <label class="flex items-center gap-3 cursor-pointer">
+                            <input id="f-online" type="checkbox" class="w-5 h-5 rounded-lg border-border text-primary focus:ring-primary/20 accent-primary">
+                            <span class="text-sm text-dark">En ligne</span>
+                        </label>
+
+                        <label class="flex items-center gap-3 cursor-pointer">
+                            <input id="f-avatar" type="checkbox" class="w-5 h-5 rounded-lg border-border text-primary focus:ring-primary/20 accent-primary">
+                            <span class="text-sm text-dark">Avec photo</span>
+                        </label>
+
+                        <div class="flex flex-col gap-1.5">
+                            <label for="f-sort" class="text-sm font-medium text-dark">Trier par</label>
+                            <select id="f-sort"
+                                class="w-full px-4 py-3 rounded-xl border border-border bg-white text-dark text-[0.95rem] outline-none transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary/10">
+                                <option value="recent">Plus récents</option>
+                                <option value="views">Plus vus</option>
+                                <option value="rating">Mieux notés</option>
+                                <option value="username">Nom d'utilisateur</option>
+                            </select>
+                        </div>
+
+                        <div class="flex gap-3 mt-1">
+                            <button id="btn-apply"
+                                class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-primary text-white rounded-full text-[0.9rem] font-semibold btn-spring btn-shimmer glow-primary hover:bg-hover transition-colors">
+                                Appliquer
+                            </button>
+                            <button id="btn-reset"
+                                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-border bg-white text-gray font-medium text-[0.9rem] transition-all duration-300 hover:border-primary/30 hover:shadow-md hover:-translate-y-0.5">
+                                Réinitialiser
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Results -->
+            <div class="flex-1 min-w-0">
+                <div id="results-count" class="text-sm text-gray mb-5">Recherche…</div>
+
+                <div id="members-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5">
+                    {[...Array(8)].map(() => (
+                        <div class="bg-white rounded-[24px] shadow-premium p-5 flex flex-col items-center text-center gap-3">
+                            <div class="skeleton-avatar-lg"></div>
+                            <div class="skeleton skeleton-title" style="width:70%"></div>
+                            <div class="skeleton skeleton-text-sm" style="width:50%"></div>
+                        </div>
+                    ))}
+                </div>
+
+                <div id="pagination" class="flex justify-center mt-10 hidden"></div>
+
+                <div id="empty-state" class="hidden text-center py-20">
+                    <div class="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-5">
+                        <i data-lucide="search-x" class="w-7 h-7 text-primary"></i>
+                    </div>
+                    <p class="text-gray mb-2">Aucun membre ne correspond à vos filtres.</p>
+                    <p class="text-sm text-gray/60 mb-5">Élargissez vos critères de recherche.</p>
+                    <button id="btn-reset-empty"
+                        class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-primary text-white rounded-full text-[0.9rem] font-semibold btn-spring btn-shimmer glow-primary hover:bg-hover transition-colors">
+                        Réinitialiser
+                    </button>
+                </div>
+
+                <div id="error-state" class="hidden text-center py-20">
+                    <div class="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-5">
+                        <i data-lucide="alert-triangle" class="w-7 h-7 text-primary"></i>
+                    </div>
+                    <p id="error-msg" class="text-gray mb-5"></p>
+                    <button id="btn-retry"
+                        class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-primary text-white rounded-full text-[0.9rem] font-semibold btn-spring btn-shimmer glow-primary hover:bg-hover transition-colors">
+                        Réessayer
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</main>
+
+<Footer />
+
+<script is:inline>
+(function () {
+    var SORT_MAP = { recent: 'joinDate', views: 'views', rating: 'rating', username: 'username' };
+    var SEX = { male: 'Homme', female: 'Femme', couple: 'Couple' };
+    var grid = document.getElementById('members-grid');
+    var countEl = document.getElementById('results-count');
+    var pagEl = document.getElementById('pagination');
+    var emptyEl = document.getElementById('empty-state');
+    var errEl = document.getElementById('error-state');
+    var errMsg = document.getElementById('error-msg');
+    var curPage = 1, totalPages = 1, loading = false;
+
+    function buildQS() {
+        var p = new URLSearchParams();
+        var kw = document.getElementById('f-keyword').value.trim();
+        if (kw) p.set('keyword', kw);
+        document.querySelectorAll('input[name="sex"]:checked').forEach(function (c) { p.append('sex[]', c.value); });
+        var v;
+        v = document.getElementById('f-min-age').value; if (v) p.set('min_age', v);
+        v = document.getElementById('f-max-age').value; if (v) p.set('max_age', v);
+        v = document.getElementById('f-country').value.trim().toUpperCase(); if (v) p.set('country', v);
+        v = document.getElementById('f-city').value.trim(); if (v) p.set('city', v);
+        if (document.getElementById('f-online').checked) p.set('online', '1');
+        if (document.getElementById('f-avatar').checked) p.set('avatar', '1');
+        v = document.getElementById('f-sort').value;
+        if (v !== 'recent') p.set('order', SORT_MAP[v] || 'joinDate');
+        if (curPage > 1) p.set('page', curPage);
+        var s = p.toString();
+        return s ? '?' + s : '';
+    }
+
+    function card(u) {
+        var n = [u.first_name, u.last_name].filter(Boolean).join(' ') || u.username;
+        var sub = [SEX[u.sex] || '', u.age > 0 ? u.age + ' ans' : ''].filter(Boolean).join(' \u00b7 ');
+        var loc = [u.city, u.country].filter(Boolean).join(', ');
+        var dot = u.is_online ? '<span class="absolute top-5 right-5 w-3 h-3 bg-success rounded-full ring-2 ring-white"></span>' : '';
+        return '<a href="/profile-view/' + u.profile_id + '" class="bg-white rounded-[24px] shadow-premium p-5 flex flex-col items-center text-center gap-2 card-hover group relative">' +
+            '<div class="relative"><div class="w-24 h-24 rounded-full ring ring-border group-hover:ring-primary transition-all overflow-hidden">' +
+            '<img src="' + u.avatar_url + '" alt="' + u.username + '" loading="lazy" class="w-full h-full object-cover" onerror="this.style.display=\'none\'">' +
+            '</div>' + dot + '</div>' +
+            '<h3 class="font-semibold text-sm text-dark truncate w-full">' + n + '</h3>' +
+            '<p class="text-xs text-gray truncate w-full">@' + u.username + '</p>' +
+            (sub ? '<p class="text-xs text-primary">' + sub + '</p>' : '') +
+            (loc ? '<p class="text-xs text-gray/70 truncate w-full">' + loc + '</p>' : '') +
+            '</a>';
+    }
+
+    function pagination() {
+        if (totalPages <= 1) { pagEl.innerHTML = ''; pagEl.classList.add('hidden'); return; }
+        pagEl.classList.remove('hidden');
+        var h = '<div class="flex gap-2">';
+        h += '<button class="px-3 py-1.5 rounded-full border border-border bg-white text-gray text-sm font-medium transition-all hover:border-primary/30 hover:text-primary' + (curPage === 1 ? ' opacity-40 pointer-events-none' : '') + '" data-p="' + (curPage - 1) + '">&laquo;</button>';
+        for (var i = 1; i <= totalPages; i++) {
+            var active = i === curPage ? ' bg-primary text-white border-primary' : ' bg-white text-gray border-border hover:border-primary/30 hover:text-primary';
+            h += '<button class="px-3 py-1.5 rounded-full border text-sm font-medium transition-all' + active + '" data-p="' + i + '">' + i + '</button>';
+        }
+        h += '<button class="px-3 py-1.5 rounded-full border border-border bg-white text-gray text-sm font-medium transition-all hover:border-primary/30 hover:text-primary' + (curPage === totalPages ? ' opacity-40 pointer-events-none' : '') + '" data-p="' + (curPage + 1) + '">&raquo;</button></div>';
+        pagEl.innerHTML = h;
+    }
+
+    async function load() {
+        if (loading) return;
+        loading = true;
+        countEl.textContent = 'Chargement\u2026';
+        try {
+            var r = await fetch('/oauth2/browse' + buildQS(), { credentials: 'same-origin' });
+            if (r.status === 401) { window.location.href = '/login'; return; }
+            if (!r.ok) { var d = await r.json().catch(function(){}); errMsg.textContent = d.message || 'Erreur.'; errEl.classList.remove('hidden'); grid.classList.add('hidden'); loading = false; return; }
+            var data = await r.json();
+            var users = data.users || [];
+            var total = data.total || 0;
+            totalPages = data.total_pages || 0;
+            curPage = data.current_page || 1;
+            errEl.classList.add('hidden');
+            if (users.length === 0) {
+                grid.classList.add('hidden');
+                emptyEl.classList.remove('hidden');
+            } else {
+                emptyEl.classList.add('hidden');
+                grid.classList.remove('hidden');
+                grid.innerHTML = users.map(card).join('');
+                pagination();
+            }
+            countEl.innerHTML = total > 0 ? '<b class="text-dark">' + total + '</b> membre' + (total > 1 ? 's' : '') + ' trouv\u00e9' + (total > 1 ? 's' : '') : '0 membre trouv\u00e9';
+        } catch (e) {
+            errMsg.textContent = 'Erreur r\u00e9seau.';
+            errEl.classList.remove('hidden');
+            grid.classList.add('hidden');
+        }
+        loading = false;
+    }
+
+    document.getElementById('btn-apply').onclick = function () { curPage = 1; load(); };
+    document.getElementById('btn-reset').onclick = function () {
+        document.getElementById('f-keyword').value = '';
+        document.querySelectorAll('input[name="sex"]').forEach(function (c) { c.checked = false; });
+        document.getElementById('f-min-age').value = '';
+        document.getElementById('f-max-age').value = '';
+        document.getElementById('f-country').value = '';
+        document.getElementById('f-city').value = '';
+        document.getElementById('f-online').checked = false;
+        document.getElementById('f-avatar').checked = false;
+        document.getElementById('f-sort').value = 'recent';
+        curPage = 1;
+        load();
+    };
+    document.getElementById('btn-reset-empty').onclick = function () { document.getElementById('btn-reset').click(); };
+    document.getElementById('btn-retry').onclick = load;
+    pagEl.onclick = function (e) {
+        var b = e.target.closest('button[data-p]');
+        if (!b || b.disabled) return;
+        curPage = parseInt(b.dataset.p, 10);
+        load();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    load();
+})();
+</script>
+
+</BaseLayout>

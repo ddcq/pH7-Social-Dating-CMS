@@ -63,6 +63,37 @@ class ForumCoreModel extends Model
     }
 
     /**
+     * Get all forums belonging to a specific category.
+     *
+     * @param int $iCategoryId
+     * @param int|null $iOffset
+     * @param int|null $iLimit
+     * @param string $sOrder
+     *
+     * @return array|false
+     */
+    public function getForumsByCategoryId(int $iCategoryId, ?int $iOffset = null, ?int $iLimit = null, string $sOrder = self::NAME)
+    {
+        $bIsLimit = isset($iOffset, $iLimit);
+
+        $sSqlLimit = $bIsLimit ? ' LIMIT :offset, :limit' : '';
+
+        $rStmt = Db::getInstance()->prepare(
+            'SELECT * FROM' . Db::prefix(DbTableName::FORUM) . ' WHERE categoryId = :categoryId ORDER BY ' . $sOrder . $sSqlLimit
+        );
+        $rStmt->bindValue(':categoryId', $iCategoryId, PDO::PARAM_INT);
+
+        if ($bIsLimit) {
+            $rStmt->bindParam(':offset', $iOffset, PDO::PARAM_INT);
+            $rStmt->bindParam(':limit', $iLimit, PDO::PARAM_INT);
+        }
+
+        $rStmt->execute();
+
+        return $rStmt->fetchAll(PDO::FETCH_OBJ);
+    }
+
+    /**
      * @param int $iTopicId
      * @param int|null $iMessageId
      * @param int|null $iProfileId

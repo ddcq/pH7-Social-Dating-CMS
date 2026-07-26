@@ -92,7 +92,7 @@ CREATE TABLE IF NOT EXISTS ph7_members (
   joinDate datetime DEFAULT NULL,
   lastActivity datetime DEFAULT NULL,
   lastEdit datetime DEFAULT NULL,
-  avatar char(5) DEFAULT NULL,
+  avatar varchar(50) DEFAULT NULL,
   approvedAvatar tinyint(1) unsigned NOT NULL DEFAULT 1,
   featured tinyint(1) unsigned NOT NULL DEFAULT 0,
   lang varchar(5) NOT NULL DEFAULT 'en_US',

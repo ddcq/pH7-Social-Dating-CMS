@@ -1,0 +1,165 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../../layouts/base.astro';
+import Navbar from '../../components/navbar.astro';
+import Footer from '../../components/footer.astro';
+import '../../css/main.css';
+
+const { categoryId } = Astro.params;
+---
+
+<BaseLayout title="Forum" description="Forums de discussions.">
+<Navbar />
+
+<main class="flex-1 py-16 md:py-20">
+    <div class="max-w-4xl mx-auto px-6">
+
+        <div class="flex items-center justify-between mb-8">
+            <div>
+                <a href="/forum" class="text-sm text-gray hover:text-primary transition-colors no-underline flex items-center gap-1 mb-2">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> Retour aux catégories
+                </a>
+                <h1 class="text-2xl md:text-3xl font-bold text-dark" id="forum-title">Forums</h1>
+            </div>
+            <button id="btn-new-topic" onclick="showNewTopicForm()" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-full text-sm font-semibold btn-spring hover:bg-hover transition-colors">
+                <i data-lucide="plus" class="w-4 h-4"></i> Nouveau sujet
+            </button>
+        </div>
+
+        <!-- New topic form -->
+        <div id="new-topic-form" class="hidden bg-white rounded-2xl shadow-premium p-6 mb-6">
+            <h3 class="font-semibold text-dark mb-4">Nouveau sujet</h3>
+            <input id="topic-title" maxlength="255" placeholder="Titre du sujet"
+                class="w-full px-4 py-3 rounded-xl border border-border bg-white text-dark text-sm outline-none transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary/10 placeholder:text-gray/50 mb-3">
+            <textarea id="topic-message" rows="4" placeholder="Votre message…"
+                class="w-full px-4 py-3 rounded-xl border border-border bg-white text-dark text-sm outline-none transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary/10 placeholder:text-gray/50 resize-none mb-3"></textarea>
+            <div class="flex gap-3 justify-end">
+                <button onclick="hideNewTopicForm()" class="px-4 py-2 text-sm text-gray hover:text-dark transition-colors">Annuler</button>
+                <button onclick="submitTopic()" id="btn-submit-topic" class="px-5 py-2 bg-primary text-white rounded-full text-sm font-semibold hover:bg-hover transition-colors">Publier</button>
+            </div>
+        </div>
+
+        <!-- Skeleton -->
+        <div id="topics-skeleton" class="space-y-3">
+            {[...Array(5)].map(() => (
+                <div class="bg-white rounded-2xl shadow-premium p-5">
+                    <div class="skeleton skeleton-title" style="width:60%"></div>
+                    <div class="skeleton skeleton-text-sm mt-2" style="width:40%"></div>
+                </div>
+            ))}
+        </div>
+
+        <div id="topics-error" class="hidden bg-white rounded-2xl shadow-premium p-8 text-center">
+            <p class="text-red-500 text-sm" id="topics-error-msg"></p>
+            <button onclick="loadTopics()" class="mt-3 px-4 py-2 bg-primary text-white rounded-full text-sm font-semibold hover:bg-hover transition-colors">Réessayer</button>
+        </div>
+
+        <div id="topics-empty" class="hidden bg-white rounded-2xl shadow-premium p-10 text-center">
+            <div class="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="message-circle" class="w-8 h-8 text-primary"></i>
+            </div>
+            <h2 class="text-lg font-semibold text-dark mb-1">Aucun sujet</h2>
+            <p class="text-sm text-gray">Soyez le premier à créer un sujet !</p>
+        </div>
+
+        <div id="topics-list" class="hidden space-y-3"></div>
+        <div id="topics-pagination" class="flex justify-center gap-2 mt-6"></div>
+
+    </div>
+</main>
+
+<Footer />
+
+<script is:inline define:vars={{ categoryId }}>
+(function() {
+    var CAT_ID = categoryId;
+    var listEl = document.getElementById('topics-list');
+    var skelEl = document.getElementById('topics-skeleton');
+    var errEl = document.getElementById('topics-error');
+    var emptyEl = document.getElementById('topics-empty');
+    var titleEl = document.getElementById('forum-title');
+    var pagEl = document.getElementById('topics-pagination');
+    var newTopicForm = document.getElementById('new-topic-form');
+    var currentPage = 1;
+
+    function show(el) { el.classList.remove('hidden'); }
+    function hide(el) { el.classList.add('hidden'); }
+    function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+    function timeAgo(s) {
+        if (!s) return '';
+        var diff = (Date.now() - new Date(s).getTime()) / 1000;
+        if (diff < 60) return 'à l\'instant';
+        if (diff < 3600) return Math.floor(diff/60) + ' min';
+        if (diff < 86400) return Math.floor(diff/3600) + 'h';
+        return Math.floor(diff/86400) + 'j';
+    }
+
+    window.showNewTopicForm = function() { show(newTopicForm); document.getElementById('topic-title').focus(); };
+    window.hideNewTopicForm = function() { hide(newTopicForm); };
+
+    window.submitTopic = function() {
+        var title = document.getElementById('topic-title').value.trim();
+        var msg = document.getElementById('topic-message').value.trim();
+        if (!title || !msg) return;
+        var btn = document.getElementById('btn-submit-topic');
+        btn.disabled = true; btn.textContent = 'Envoi…';
+        fetch('/oauth2/forum/topic', {
+            method: 'POST', credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ forum_id: parseInt(CAT_ID), title: title, message: msg })
+        }).then(function(r) { return r.json(); }).then(function(d) {
+            btn.disabled = false; btn.textContent = 'Publier';
+            if (d.status === 'success') {
+                hide(newTopicForm);
+                document.getElementById('topic-title').value = '';
+                document.getElementById('topic-message').value = '';
+                loadTopics();
+            } else {
+                alert(d.message || 'Erreur');
+            }
+        }).catch(function() { btn.disabled = false; btn.textContent = 'Publier'; });
+    };
+
+    window.loadTopics = function(page) {
+        currentPage = page || 1;
+        hide(errEl); hide(emptyEl); hide(listEl); show(skelEl);
+        fetch('/oauth2/forum?category_id=' + CAT_ID + '&page=' + currentPage, { credentials: 'same-origin' })
+            .then(function(r) { if (r.status === 401) { window.location.href = '/login'; return; } return r.json(); })
+            .then(function(d) {
+                hide(skelEl);
+                if (!d || d.status !== 'success') { document.getElementById('topics-error-msg').textContent = d.message || 'Erreur'; show(errEl); return; }
+                if (!d.forums || d.forums.length === 0) { show(emptyEl); return; }
+                listEl.innerHTML = d.forums.map(function(f) {
+                    return '<a href="/forum/' + f.forumId + '" class="block bg-white rounded-2xl shadow-premium p-5 hover:shadow-premium-lg transition-shadow no-underline group">' +
+                        '<div class="flex items-center justify-between gap-4">' +
+                            '<div class="flex-1 min-w-0">' +
+                                '<h3 class="font-semibold text-dark group-hover:text-primary transition-colors truncate">' + esc(f.name) + '</h3>' +
+                                '<p class="text-xs text-gray mt-1">' + f.topicCount + ' sujet' + (f.topicCount !== 1 ? 's' : '') + '</p>' +
+                            '</div>' +
+                            '<i data-lucide="chevron-right" class="w-5 h-5 text-gray/40 group-hover:text-primary transition-colors shrink-0"></i>' +
+                        '</div>' +
+                    '</a>';
+                }).join('');
+                show(listEl);
+                renderPagination(d.current_page, d.total_pages);
+                if (window.lucide) lucide.createIcons();
+            })
+            .catch(function(e) { hide(skelEl); document.getElementById('topics-error-msg').textContent = e.message; show(errEl); });
+    };
+
+    function renderPagination(cur, total) {
+        if (total <= 1) { pagEl.innerHTML = ''; return; }
+        var html = '';
+        if (cur > 1) html += '<button onclick="loadTopics(' + (cur-1) + ')" class="px-3 py-1.5 rounded-lg border border-border text-sm text-gray hover:text-primary hover:border-primary transition-colors">←</button>';
+        for (var i = 1; i <= total; i++) {
+            html += '<button onclick="loadTopics(' + i + ')" class="px-3 py-1.5 rounded-lg text-sm font-medium ' + (i === cur ? 'bg-primary text-white' : 'border border-border text-gray hover:text-primary hover:border-primary') + ' transition-colors">' + i + '</button>';
+        }
+        if (cur < total) html += '<button onclick="loadTopics(' + (cur+1) + ')" class="px-3 py-1.5 rounded-lg border border-border text-sm text-gray hover:text-primary hover:border-primary transition-colors">→</button>';
+        pagEl.innerHTML = html;
+    }
+
+    loadTopics();
+})();
+</script>
+</BaseLayout>

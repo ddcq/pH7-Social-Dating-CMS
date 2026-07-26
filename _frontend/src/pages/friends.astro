@@ -1,0 +1,195 @@
+---
+import BaseLayout from '../layouts/base.astro';
+import Navbar from '../components/navbar.astro';
+import Footer from '../components/footer.astro';
+import '../css/main.css';
+---
+
+<BaseLayout title="Amis" description="Vos amis sur ddSeekYou.">
+<Navbar />
+
+<main class="flex-1 py-16 md:py-20">
+    <div class="max-w-3xl mx-auto px-6">
+
+        <h1 class="text-2xl md:text-3xl font-bold text-dark flex items-center gap-2 mb-6">
+            <i data-lucide="users" class="w-7 h-7 text-primary"></i> Amis
+        </h1>
+
+        <!-- Tabs -->
+        <div class="flex gap-1 bg-white rounded-xl shadow-sm border border-border/50 p-1 mb-6">
+            <button onclick="switchTab('friends')" id="tab-friends" class="flex-1 py-2.5 px-4 rounded-lg text-sm font-semibold text-primary bg-primary/10 transition-all">Amis <span id="tab-friends-count" class="hidden ml-1 text-xs bg-primary text-white px-1.5 py-0.5 rounded-full"></span></button>
+            <button onclick="switchTab('pending')" id="tab-pending" class="flex-1 py-2.5 px-4 rounded-lg text-sm font-medium text-gray hover:text-dark transition-all">En attente <span id="tab-pending-count" class="hidden ml-1 text-xs bg-red-400 text-white px-1.5 py-0.5 rounded-full"></span></button>
+            <button onclick="switchTab('sent')" id="tab-sent" class="flex-1 py-2.5 px-4 rounded-lg text-sm font-medium text-gray hover:text-dark transition-all">Envoyés</button>
+        </div>
+
+        <!-- Skeleton -->
+        <div id="friends-skeleton" class="space-y-3">
+            {[...Array(4)].map(() => (
+                <div class="bg-white rounded-2xl shadow-premium p-4 flex items-center gap-4">
+                    <div class="skeleton-avatar-lg shrink-0"></div>
+                    <div class="flex-1 space-y-2">
+                        <div class="skeleton skeleton-text-sm" style="width:40%"></div>
+                        <div class="skeleton skeleton-text-sm" style="width:25%"></div>
+                    </div>
+                </div>
+            ))}
+        </div>
+
+        <div id="friends-error" class="hidden bg-white rounded-2xl shadow-premium p-8 text-center">
+            <p class="text-red-500 text-sm" id="friends-error-msg"></p>
+            <button onclick="loadTab()" class="mt-3 px-4 py-2 bg-primary text-white rounded-full text-sm font-semibold hover:bg-hover transition-colors">Réessayer</button>
+        </div>
+
+        <div id="friends-empty" class="hidden bg-white rounded-2xl shadow-premium p-10 text-center">
+            <div class="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="users" class="w-8 h-8 text-primary"></i>
+            </div>
+            <h2 class="text-lg font-semibold text-dark mb-1" id="friends-empty-title">Aucun ami</h2>
+            <p class="text-sm text-gray" id="friends-empty-msg">Parcourez les profils pour trouver des amis !</p>
+        </div>
+
+        <!-- Friends list -->
+        <div id="friends-list" class="hidden space-y-3"></div>
+        <div id="friends-pagination" class="flex justify-center gap-2 mt-6"></div>
+
+    </div>
+</main>
+
+<Footer />
+
+<script is:inline>
+(function() {
+    var listEl = document.getElementById('friends-list');
+    var skelEl = document.getElementById('friends-skeleton');
+    var errEl = document.getElementById('friends-error');
+    var emptyEl = document.getElementById('friends-empty');
+    var pagEl = document.getElementById('friends-pagination');
+    var currentTab = 'friends';
+    var currentPage = 1;
+    var pendingData = { received: [], sent: [] };
+
+    function show(el) { el.classList.remove('hidden'); }
+    function hide(el) { el.classList.add('hidden'); }
+    function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+    window.switchTab = function(tab) {
+        currentTab = tab;
+        ['friends', 'pending', 'sent'].forEach(function(t) {
+            var btn = document.getElementById('tab-' + t);
+            if (t === tab) { btn.className = 'flex-1 py-2.5 px-4 rounded-lg text-sm font-semibold text-primary bg-primary/10 transition-all'; }
+            else { btn.className = 'flex-1 py-2.5 px-4 rounded-lg text-sm font-medium text-gray hover:text-dark transition-all'; }
+        });
+        currentPage = 1;
+        loadTab();
+    };
+
+    window.loadTab = function(page) {
+        currentPage = page || 1;
+        hide(errEl); hide(emptyEl); hide(listEl); show(skelEl);
+
+        if (currentTab === 'friends') {
+            loadFriends();
+        } else {
+            loadPending();
+        }
+    };
+
+    function loadFriends() {
+        fetch('/oauth2/friends?page=' + currentPage, { credentials: 'same-origin' })
+            .then(function(r) { if (r.status === 401) { window.location.href = '/login'; return; } return r.json(); })
+            .then(function(d) {
+                hide(skelEl);
+                if (!d || d.status !== 'success') { document.getElementById('friends-error-msg').textContent = d.message || 'Erreur'; show(errEl); return; }
+                var friends = d.friends || [];
+                if (friends.length === 0) { show(emptyEl); return; }
+                var countBadge = document.getElementById('tab-friends-count');
+                if (d.total > 0) { countBadge.textContent = d.total; show(countBadge); } else { hide(countBadge); }
+                listEl.innerHTML = friends.map(function(f) {
+                    return '<div class="bg-white rounded-2xl shadow-premium p-4 flex items-center gap-4">' +
+                        '<a href="/profile-view/' + f.profileId + '" class="shrink-0 no-underline">' +
+                            '<img src="/oauth2/user/random-avatar/' + encodeURIComponent(f.username) + '" alt="" class="w-12 h-12 rounded-full object-cover bg-border">' +
+                        '</a>' +
+                        '<div class="flex-1 min-w-0">' +
+                            '<a href="/profile-view/' + f.profileId + '" class="font-semibold text-dark text-sm hover:text-primary transition-colors no-underline">' + esc(f.firstName || f.username) + '</a>' +
+                            '<p class="text-xs text-gray">' + esc(f.username) + '</p>' +
+                        '</div>' +
+                        '<a href="/mail#user/' + f.profileId + '" class="shrink-0 w-9 h-9 rounded-full border border-border flex items-center justify-center text-gray hover:border-primary/30 hover:text-primary transition-all no-underline">' +
+                            '<i data-lucide="message-circle" class="w-4 h-4"></i>' +
+                        '</a>' +
+                    '</div>';
+                }).join('');
+                show(listEl);
+                renderPagination(d.current_page, d.total_pages);
+                if (window.lucide) lucide.createIcons();
+            })
+            .catch(function(e) { hide(skelEl); document.getElementById('friends-error-msg').textContent = e.message; show(errEl); });
+    }
+
+    function loadPending() {
+        fetch('/oauth2/friends/pending', { credentials: 'same-origin' })
+            .then(function(r) { if (r.status === 401) { window.location.href = '/login'; return; } return r.json(); })
+            .then(function(d) {
+                hide(skelEl);
+                if (!d || d.status !== 'success') { document.getElementById('friends-error-msg').textContent = d.message || 'Erreur'; show(errEl); return; }
+                pendingData = d;
+                var countBadge = document.getElementById('tab-pending-count');
+                var totalPending = (d.received || []).length;
+                if (totalPending > 0) { countBadge.textContent = totalPending; show(countBadge); } else { hide(countBadge); }
+
+                var items = currentTab === 'sent' ? (d.sent || []) : (d.received || []);
+                if (items.length === 0) {
+                    document.getElementById('friends-empty-title').textContent = currentTab === 'sent' ? 'Aucune demande envoyée' : 'Aucune demande reçue';
+                    document.getElementById('friends-empty-msg').textContent = currentTab === 'sent' ? 'Vous n\'avez pas encore envoyé de demandes.' : 'Pas de nouvelles demandes d\'amis.';
+                    show(emptyEl); pagEl.innerHTML = ''; return;
+                }
+
+                listEl.innerHTML = items.map(function(f) {
+                    var actions = '';
+                    if (currentTab === 'received') {
+                        actions = '<button onclick="acceptFriend(' + f.profileId + ')" class="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all" title="Accepter"><i data-lucide="check" class="w-4 h-4"></i></button>' +
+                            '<button onclick="rejectFriend(' + f.profileId + ')" class="w-9 h-9 rounded-full border border-border flex items-center justify-center text-gray hover:border-red-300 hover:text-red-500 hover:bg-red-50 transition-all" title="Refuser"><i data-lucide="x" class="w-4 h-4"></i></button>';
+                    } else {
+                        actions = '<span class="text-xs text-gray">En attente</span>';
+                    }
+                    return '<div class="bg-white rounded-2xl shadow-premium p-4 flex items-center gap-4">' +
+                        '<a href="/profile-view/' + f.profileId + '" class="shrink-0 no-underline">' +
+                            '<img src="/oauth2/user/random-avatar/' + encodeURIComponent(f.username) + '" alt="" class="w-12 h-12 rounded-full object-cover bg-border">' +
+                        '</a>' +
+                        '<div class="flex-1 min-w-0">' +
+                            '<a href="/profile-view/' + f.profileId + '" class="font-semibold text-dark text-sm hover:text-primary transition-colors no-underline">' + esc(f.firstName || f.username) + '</a>' +
+                            '<p class="text-xs text-gray">' + esc(f.username) + '</p>' +
+                        '</div>' +
+                        '<div class="flex gap-2 shrink-0">' + actions + '</div>' +
+                    '</div>';
+                }).join('');
+                show(listEl); hide(pagEl);
+                if (window.lucide) lucide.createIcons();
+            })
+            .catch(function(e) { hide(skelEl); document.getElementById('friends-error-msg').textContent = e.message; show(errEl); });
+    }
+
+    window.acceptFriend = function(id) {
+        fetch('/oauth2/friends/' + id + '/accept', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+            .then(function(r) { return r.json(); }).then(function() { loadTab(); });
+    };
+
+    window.rejectFriend = function(id) {
+        fetch('/oauth2/friends/' + id + '/reject', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+            .then(function(r) { return r.json(); }).then(function() { loadTab(); });
+    };
+
+    function renderPagination(cur, total) {
+        if (total <= 1) { pagEl.innerHTML = ''; return; }
+        var html = '';
+        if (cur > 1) html += '<button onclick="loadTab(' + (cur-1) + ')" class="px-3 py-1.5 rounded-lg border border-border text-sm text-gray hover:text-primary hover:border-primary transition-colors">←</button>';
+        for (var i = 1; i <= total; i++) {
+            html += '<button onclick="loadTab(' + i + ')" class="px-3 py-1.5 rounded-lg text-sm font-medium ' + (i === cur ? 'bg-primary text-white' : 'border border-border text-gray hover:text-primary hover:border-primary') + ' transition-colors">' + i + '</button>';
+        }
+        if (cur < total) html += '<button onclick="loadTab(' + (cur+1) + ')" class="px-3 py-1.5 rounded-lg border border-border text-sm text-gray hover:text-primary hover:border-primary transition-colors">→</button>';
+        pagEl.innerHTML = html;
+    }
+
+    loadTab();
+})();
+</script>
+</BaseLayout>

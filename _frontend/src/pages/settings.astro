@@ -1,0 +1,235 @@
+---
+import BaseLayout from '../layouts/base.astro';
+import Navbar from '../components/navbar.astro';
+import Footer from '../components/footer.astro';
+import '../css/main.css';
+---
+
+<BaseLayout title="Paramètres" description="Gérez votre compte ddSeekYou.">
+<Navbar />
+
+<main class="flex-1 py-16 md:py-20">
+    <div class="max-w-2xl mx-auto px-6 space-y-6">
+
+        <h1 class="text-2xl md:text-3xl font-bold text-dark flex items-center gap-2 mb-2">
+            <i data-lucide="settings" class="w-7 h-7 text-primary"></i> Paramètres
+        </h1>
+
+        <div id="settings-toast" class="hidden fixed top-20 right-6 z-50 px-5 py-3 rounded-xl bg-primary text-white text-sm font-semibold shadow-lg"></div>
+
+        <!-- Password -->
+        <div class="bg-white rounded-2xl shadow-premium p-6">
+            <h2 class="text-lg font-semibold text-dark mb-4 flex items-center gap-2">
+                <i data-lucide="lock" class="w-5 h-5 text-primary"></i> Changer le mot de passe
+            </h2>
+            <div class="space-y-3">
+                <input id="pwd-current" type="password" placeholder="Mot de passe actuel"
+                    class="w-full px-4 py-3 rounded-xl border border-border bg-white text-dark text-sm outline-none transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary/10 placeholder:text-gray/50">
+                <input id="pwd-new" type="password" placeholder="Nouveau mot de passe (6+ caractères)"
+                    class="w-full px-4 py-3 rounded-xl border border-border bg-white text-dark text-sm outline-none transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary/10 placeholder:text-gray/50">
+                <input id="pwd-confirm" type="password" placeholder="Confirmer le mot de passe"
+                    class="w-full px-4 py-3 rounded-xl border border-border bg-white text-dark text-sm outline-none transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary/10 placeholder:text-gray/50">
+                <button onclick="changePassword()" id="btn-pwd" class="px-5 py-2.5 bg-primary text-white rounded-full text-sm font-semibold btn-spring hover:bg-hover transition-colors">Enregistrer</button>
+            </div>
+        </div>
+
+        <!-- Email -->
+        <div class="bg-white rounded-2xl shadow-premium p-6">
+            <h2 class="text-lg font-semibold text-dark mb-4 flex items-center gap-2">
+                <i data-lucide="mail" class="w-5 h-5 text-primary"></i> Changer l'email
+            </h2>
+            <div class="space-y-3">
+                <input id="email-new" type="email" placeholder="Nouvel email"
+                    class="w-full px-4 py-3 rounded-xl border border-border bg-white text-dark text-sm outline-none transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary/10 placeholder:text-gray/50">
+                <input id="email-pwd" type="password" placeholder="Mot de passe pour confirmer"
+                    class="w-full px-4 py-3 rounded-xl border border-border bg-white text-dark text-sm outline-none transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary/10 placeholder:text-gray/50">
+                <button onclick="changeEmail()" id="btn-email" class="px-5 py-2.5 bg-primary text-white rounded-full text-sm font-semibold btn-spring hover:bg-hover transition-colors">Mettre à jour</button>
+            </div>
+        </div>
+
+        <!-- Privacy -->
+        <div class="bg-white rounded-2xl shadow-premium p-6">
+            <h2 class="text-lg font-semibold text-dark mb-4 flex items-center gap-2">
+                <i data-lucide="shield" class="w-5 h-5 text-primary"></i> Confidentialité
+            </h2>
+            <div class="space-y-4">
+                <div>
+                    <label class="text-sm text-dark font-medium mb-1 block">Qui peut voir mon profil ?</label>
+                    <select id="priv-profile" class="w-full px-4 py-3 rounded-xl border border-border bg-white text-dark text-sm outline-none focus:border-primary transition-colors">
+                        <option value="all">Tout le monde</option>
+                        <option value="only_members">Membres uniquement</option>
+                        <option value="only_me">Moi uniquement</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-sm text-dark font-medium mb-1 block">Apparaître dans les recherches ?</label>
+                    <select id="priv-search" class="w-full px-4 py-3 rounded-xl border border-border bg-white text-dark text-sm outline-none focus:border-primary transition-colors">
+                        <option value="yes">Oui</option>
+                        <option value="no">Non</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-sm text-dark font-medium mb-1 block">Enregistrer les vues ?</label>
+                    <select id="priv-views" class="w-full px-4 py-3 rounded-xl border border-border bg-white text-dark text-sm outline-none focus:border-primary transition-colors">
+                        <option value="yes">Oui</option>
+                        <option value="no">Non</option>
+                    </select>
+                </div>
+                <button onclick="savePrivacy()" id="btn-priv" class="px-5 py-2.5 bg-primary text-white rounded-full text-sm font-semibold btn-spring hover:bg-hover transition-colors">Enregistrer</button>
+            </div>
+        </div>
+
+        <!-- Notifications -->
+        <div class="bg-white rounded-2xl shadow-premium p-6">
+            <h2 class="text-lg font-semibold text-dark mb-4 flex items-center gap-2">
+                <i data-lucide="bell" class="w-5 h-5 text-primary"></i> Notifications
+            </h2>
+            <div class="space-y-4">
+                <label class="flex items-center justify-between cursor-pointer">
+                    <span class="text-sm text-dark">Newsletters</span>
+                    <input type="checkbox" id="notif-newsletters" class="toggle toggle-primary toggle-sm">
+                </label>
+                <label class="flex items-center justify-between cursor-pointer">
+                    <span class="text-sm text-dark">Nouveaux messages</span>
+                    <input type="checkbox" id="notif-msg" class="toggle toggle-primary toggle-sm">
+                </label>
+                <label class="flex items-center justify-between cursor-pointer">
+                    <span class="text-sm text-dark">Demandes d'amis</span>
+                    <input type="checkbox" id="notif-friend" class="toggle toggle-primary toggle-sm">
+                </label>
+                <button onclick="saveNotifications()" id="btn-notif" class="px-5 py-2.5 bg-primary text-white rounded-full text-sm font-semibold btn-spring hover:bg-hover transition-colors">Enregistrer</button>
+            </div>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="bg-white rounded-2xl shadow-premium p-6 border border-red-200">
+            <h2 class="text-lg font-semibold text-red-600 mb-4 flex items-center gap-2">
+                <i data-lucide="trash-2" class="w-5 h-5"></i> Supprimer le compte
+            </h2>
+            <p class="text-sm text-gray mb-4">Cette action est irréversible. Votre compte sera désactivé.</p>
+            <div class="flex gap-3 items-end">
+                <input id="del-pwd" type="password" placeholder="Confirmer avec votre mot de passe"
+                    class="flex-1 px-4 py-3 rounded-xl border border-red-200 bg-white text-dark text-sm outline-none transition-all duration-300 focus:border-red-400 focus:ring-2 focus:ring-red-100 placeholder:text-gray/50">
+                <button onclick="deleteAccount()" id="btn-del" class="px-5 py-2.5 bg-red-500 text-white rounded-full text-sm font-semibold hover:bg-red-600 transition-colors shrink-0">Supprimer</button>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<Footer />
+
+<script is:inline>
+(function() {
+    function show(el) { el.classList.remove('hidden'); }
+    function hide(el) { el.classList.add('hidden'); }
+
+    function toast(msg, isError) {
+        var t = document.getElementById('settings-toast');
+        t.textContent = msg;
+        t.className = isError ? 'fixed top-20 right-6 z-50 px-5 py-3 rounded-xl bg-red-500 text-white text-sm font-semibold shadow-lg' : 'fixed top-20 right-6 z-50 px-5 py-3 rounded-xl bg-primary text-white text-sm font-semibold shadow-lg';
+        show(t);
+        setTimeout(function() { hide(t); }, 3000);
+    }
+
+    function putJson(url, data) {
+        return fetch(url, {
+            method: 'PUT', credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        }).then(function(r) { if (r.status === 401) { window.location.href = '/login'; return null; } return r.json(); });
+    }
+
+    window.changePassword = function() {
+        var cur = document.getElementById('pwd-current').value;
+        var nw = document.getElementById('pwd-new').value;
+        var cf = document.getElementById('pwd-confirm').value;
+        if (!cur || !nw) { toast('Remplissez tous les champs', true); return; }
+        if (nw !== cf) { toast('Les mots de passe ne correspondent pas', true); return; }
+        if (nw.length < 6) { toast('6 caractères minimum', true); return; }
+        var btn = document.getElementById('btn-pwd'); btn.disabled = true;
+        putJson('/oauth2/user/settings/password', { current_password: cur, new_password: nw }).then(function(d) {
+            btn.disabled = false;
+            if (d && d.status === 'success') { toast('Mot de passe mis à jour'); document.getElementById('pwd-current').value = ''; document.getElementById('pwd-new').value = ''; document.getElementById('pwd-confirm').value = ''; }
+            else { toast(d.message || 'Erreur', true); }
+        });
+    };
+
+    window.changeEmail = function() {
+        var email = document.getElementById('email-new').value;
+        var pwd = document.getElementById('email-pwd').value;
+        if (!email || !pwd) { toast('Remplissez tous les champs', true); return; }
+        var btn = document.getElementById('btn-email'); btn.disabled = true;
+        putJson('/oauth2/user/settings/email', { new_email: email, current_password: pwd }).then(function(d) {
+            btn.disabled = false;
+            if (d && d.status === 'success') { toast('Email mis à jour'); document.getElementById('email-new').value = ''; document.getElementById('email-pwd').value = ''; }
+            else { toast(d.message || 'Erreur', true); }
+        });
+    };
+
+    window.savePrivacy = function() {
+        var btn = document.getElementById('btn-priv'); btn.disabled = true;
+        putJson('/oauth2/user/settings/privacy/update', {
+            privacyProfile: document.getElementById('priv-profile').value,
+            searchProfile: document.getElementById('priv-search').value,
+            userSaveViews: document.getElementById('priv-views').value
+        }).then(function(d) {
+            btn.disabled = false;
+            if (d && d.status === 'success') toast('Confidentialité mise à jour');
+            else toast(d.message || 'Erreur', true);
+        });
+    };
+
+    window.saveNotifications = function() {
+        var btn = document.getElementById('btn-notif'); btn.disabled = true;
+        putJson('/oauth2/user/settings/notifications/update', {
+            enableNewsletters: document.getElementById('notif-newsletters').checked ? 1 : 0,
+            newMsg: document.getElementById('notif-msg').checked ? 1 : 0,
+            friendRequest: document.getElementById('notif-friend').checked ? 1 : 0
+        }).then(function(d) {
+            btn.disabled = false;
+            if (d && d.status === 'success') toast('Notifications mises à jour');
+            else toast(d.message || 'Erreur', true);
+        });
+    };
+
+    window.deleteAccount = function() {
+        var pwd = document.getElementById('del-pwd').value;
+        if (!pwd) { toast('Entrez votre mot de passe', true); return; }
+        if (!confirm('Êtes-vous sûr ? Cette action est irréversible.')) return;
+        var btn = document.getElementById('btn-del'); btn.disabled = true;
+        fetch('/oauth2/user/account', {
+            method: 'DELETE', credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password: pwd })
+        }).then(function(r) { if (r.status === 401) { window.location.href = '/login'; return null; } return r.json(); })
+        .then(function(d) {
+            btn.disabled = false;
+            if (d && d.status === 'success') { window.location.href = '/'; }
+            else { toast(d.message || 'Erreur', true); }
+        });
+    };
+
+    // Load current settings
+    fetch('/oauth2/user/settings/privacy', { credentials: 'same-origin' })
+        .then(function(r) { if (r.status === 401) { window.location.href = '/login'; return null; } return r.json(); })
+        .then(function(d) {
+            if (d && d.privacy) {
+                document.getElementById('priv-profile').value = d.privacy.privacyProfile || 'all';
+                document.getElementById('priv-search').value = d.privacy.searchProfile || 'yes';
+                document.getElementById('priv-views').value = d.privacy.userSaveViews || 'yes';
+            }
+        });
+
+    fetch('/oauth2/user/settings/notifications', { credentials: 'same-origin' })
+        .then(function(r) { if (r.status === 401) { window.location.href = '/login'; return null; } return r.json(); })
+        .then(function(d) {
+            if (d && d.notifications) {
+                document.getElementById('notif-newsletters').checked = d.notifications.enableNewsletters === 1;
+                document.getElementById('notif-msg').checked = d.notifications.newMsg === 1;
+                document.getElementById('notif-friend').checked = d.notifications.friendRequest === 1;
+            }
+        });
+})();
+</script>
+</BaseLayout>

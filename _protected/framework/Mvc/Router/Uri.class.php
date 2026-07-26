@@ -53,11 +53,24 @@ class Uri
         );
 
         if (!$sContents = $oCache->get()) {
-            $sContents = file_get_contents(self::getRouteFilePath()); // Get the XML contents
+            $sRouteFile = self::getRouteFilePath();
+            $sContents = file_get_contents($sRouteFile); // Get the XML contents
             $sContents = self::parseVariable($sContents); // Parse the variables
             $oCache->put($sContents);
+            unset($oCache);
+
+            // Store the MD5 hash of the route XML so isCachedUrlOutdated() can detect changes
+            $sHash = md5_file($sRouteFile);
+            $oHashCache = (new Cache)->start(
+                self::CACHE_GROUP,
+                'routehash',
+                self::CACHE_TIME
+            );
+            $oHashCache->put($sHash);
+            unset($oHashCache);
+        } else {
+            unset($oCache);
         }
-        unset($oCache);
 
         $oDom->loadXML($sContents); // Load the XML contents
 
@@ -113,13 +126,31 @@ class Uri
     }
 
     /**
-     * @return bool TRUE if the URL has changed from the cached URL, FALSE otherwise.
+     * @return bool TRUE if route XML content changed or URL differs from cached, FALSE otherwise.
      */
     public static function isCachedUrlOutdated(): bool
     {
         $sHomepageRoute = self::get('user', 'main', 'index');
 
-        return stripos($sHomepageRoute, PH7_URL_ROOT) === false;
+        if (stripos($sHomepageRoute, PH7_URL_ROOT) === false) {
+            return true;
+        }
+
+        // Check if route XML content has changed by comparing its hash against the stored one
+        if (self::URI_CACHE_ENABLED) {
+            $sRouteFile = self::getRouteFilePath();
+            if (is_file($sRouteFile)) {
+                $sCurrentHash = md5_file($sRouteFile);
+                $oCache = (new Cache)->start(self::CACHE_GROUP, 'routehash', self::CACHE_TIME);
+                $sCachedHash = $oCache->get();
+                unset($oCache);
+                if ($sCachedHash !== $sCurrentHash) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -145,8 +176,7 @@ class Uri
 
         $oUrl = static::loadFile(new DOMDocument);
         foreach ($oUrl->getElementsByTagName('route') as $oRoute) {
-            if (
-                preg_match('#^' . $oRoute->getAttribute('module') . '$#', $sModule) &&
+            if (preg_match('#^' . $oRoute->getAttribute('module') . '$#', $sModule) &&
                 preg_match('#^' . $oRoute->getAttribute('controller') . '$#', $sController) &&
                 preg_match('#^' . $oRoute->getAttribute('action') . '$#', $sAction)
             ) {

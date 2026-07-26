@@ -471,16 +471,23 @@ class ForumModel extends ForumCoreModel
      *
      * @return int
      */
-    public function totalForums($iProfileId = null)
+    public function totalForums($iProfileId = null, $iCategoryId = null)
     {
         $bIsProfileId = $iProfileId !== null;
+        $bIsCategoryId = $iCategoryId !== null;
 
         $sSqlProfileId = $bIsProfileId ? ' WHERE profileId = :profileId' : '';
+        $sSqlCategoryId = !$bIsProfileId && $bIsCategoryId ? ' WHERE categoryId = :categoryId' : '';
 
-        $rStmt = Db::getInstance()->prepare('SELECT COUNT(forumId) FROM' . Db::prefix(DbTableName::FORUM) . $sSqlProfileId);
+        $rStmt = Db::getInstance()->prepare('SELECT COUNT(forumId) FROM' . Db::prefix(DbTableName::FORUM) . $sSqlProfileId . $sSqlCategoryId);
         if ($bIsProfileId) {
             $rStmt->bindValue(':profileId', $iProfileId, PDO::PARAM_INT);
         }
+
+        if ($bIsCategoryId && !$bIsProfileId) {
+            $rStmt->bindValue(':categoryId', $iCategoryId, PDO::PARAM_INT);
+        }
+
         $rStmt->execute();
         $iTotalForums = (int)$rStmt->fetchColumn();
         Db::free($rStmt);

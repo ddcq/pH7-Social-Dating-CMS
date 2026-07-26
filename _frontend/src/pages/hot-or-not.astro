@@ -1,0 +1,192 @@
+---
+import BaseLayout from '../layouts/base.astro';
+import Navbar from '../components/navbar.astro';
+import Footer from '../components/footer.astro';
+import '../css/main.css';
+---
+
+<BaseLayout title="Hot or Not" description="Votez sur les profils et découvrez qui est le plus séduisant.">
+<Navbar />
+
+<main class="flex-1 py-16 md:py-20">
+    <div class="max-w-2xl mx-auto px-6">
+        <div class="text-center mb-8">
+            <h1 class="text-2xl md:text-4xl font-bold text-dark flex items-center justify-center gap-2">
+                <i data-lucide="flame" class="w-7 h-7 text-red-500"></i> Hot or Not
+            </h1>
+            <p class="text-gray text-sm mt-2">Votez sur les profils et découvrez qui est le plus séduisant. Votre vote est anonyme.</p>
+        </div>
+
+        <!-- Skeleton -->
+        <div id="hon-skeleton">
+            <div class="bg-white rounded-[24px] md:rounded-[30px] shadow-premium overflow-hidden">
+                <div class="w-full h-96 bg-[#F1E9E7] animate-pulse"></div>
+                <div class="p-6 sm:p-8 flex flex-col items-center gap-3">
+                    <div class="skeleton skeleton-title" style="width:50%"></div>
+                    <div class="skeleton skeleton-text-sm" style="width:30%"></div>
+                    <div class="skeleton skeleton-text w-full"></div>
+                    <div class="grid grid-cols-2 gap-3 w-full mt-2">
+                        <div class="skeleton h-12 rounded-full"></div>
+                        <div class="skeleton h-12 rounded-full"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty state -->
+        <div id="hon-empty" class="hidden bg-white rounded-[24px] md:rounded-[30px] shadow-premium p-8 sm:p-10 text-center">
+            <div class="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-5">
+                <i data-lucide="meh" class="w-10 h-10 text-primary"></i>
+            </div>
+            <h2 class="text-xl font-semibold text-dark mb-2">No more profiles to rate</h2>
+            <p class="text-sm text-gray mb-5">Come back later for more hot or not fun!</p>
+            <a href="/browse"
+                class="inline-flex items-center justify-center gap-2 px-6 py-3 bg-primary text-white rounded-full text-[0.9rem] font-semibold btn-spring btn-shimmer glow-primary hover:bg-hover transition-colors no-underline">
+                Browse People
+            </a>
+        </div>
+
+        <!-- Candidate card -->
+        <div id="hon-card" class="hidden candidate bg-white rounded-[24px] md:rounded-[30px] shadow-premium overflow-hidden">
+            <figure class="relative">
+                <img id="hon-img" src="" alt="" class="w-full h-96 object-cover bg-[#F1E9E7]">
+                <div id="hon-online-badge" class="hidden absolute top-3 right-3 px-3 py-1 rounded-full bg-green-500 text-white text-xs font-semibold flex items-center gap-1">
+                    <span class="w-2 h-2 rounded-full bg-white"></span> Online
+                </div>
+            </figure>
+
+            <div class="p-6 sm:p-8 flex flex-col items-center gap-3">
+                <h2 class="text-2xl font-bold text-dark text-center">
+                    <span id="hon-name"></span>
+                    <span id="hon-age" class="ml-2 text-sm font-normal text-gray bg-[#F1E9E7] px-2 py-0.5 rounded-full"></span>
+                </h2>
+
+                <span id="hon-sex" class="text-xs font-semibold text-gray border border-border rounded-full px-3 py-1"></span>
+
+                <div class="w-full">
+                    <div class="flex justify-between text-xs text-gray/60 mb-1">
+                        <span class="flex items-center gap-1"><i data-lucide="flame" class="w-3.5 h-3.5 text-red-500"></i> Hotness</span>
+                        <span id="hon-hotness"></span>
+                    </div>
+                    <div class="w-full h-2.5 bg-[#F1E9E7] rounded-full overflow-hidden">
+                        <div id="hon-bar" class="h-full rounded-full bg-gradient-to-r from-red-400 to-red-500 transition-all duration-500" style="width:0%"></div>
+                    </div>
+                </div>
+
+                <p id="hon-flash" class="hidden text-lg font-bold text-primary"></p>
+
+                <div class="grid grid-cols-2 gap-3 w-full mt-1">
+                    <button id="hon-hot"
+                        class="inline-flex items-center justify-center gap-2 px-5 py-3 bg-green-500 text-white rounded-full text-[0.9rem] font-semibold btn-spring hover:bg-green-600 transition-colors">
+                        🔥 Hot
+                    </button>
+                    <button id="hon-not"
+                        class="inline-flex items-center justify-center gap-2 px-5 py-3 bg-red-500 text-white rounded-full text-[0.9rem] font-semibold btn-spring hover:bg-red-600 transition-colors">
+                        ❄️ Not
+                    </button>
+                </div>
+
+                <div class="flex gap-2 w-full mt-2">
+                    <a id="hon-profile-link" href="#"
+                        class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border border-border bg-white text-gray font-medium text-sm transition-all duration-300 hover:border-primary/30 hover:shadow-md hover:-translate-y-0.5 no-underline">
+                        Profile
+                    </a>
+                    <a id="hon-message-link" href="#"
+                        class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border border-border bg-white text-gray font-medium text-sm transition-all duration-300 hover:border-primary/30 hover:shadow-md hover:-translate-y-0.5 no-underline">
+                        Message
+                    </a>
+                </div>
+
+                <p id="hon-login-hint" class="hidden text-xs text-gray/50 mt-1">
+                    <a href="/login" class="text-primary hover:underline">Log in</a> to record your votes.
+                </p>
+            </div>
+        </div>
+    </div>
+</main>
+
+<Footer />
+
+<script>
+    import { show, hide } from '../lib/dom.js';
+    import u from 'umbrellajs';
+
+    let candidate = null;
+    let voting = false;
+
+    async function loadNext() {
+        show('hon-skeleton');
+        hide('hon-card');
+        hide('hon-empty');
+        u('#hon-flash').addClass('hidden');
+
+        try {
+            const res = await fetch('/oauth2/hotornot', { credentials: 'include' });
+            const data = await res.json();
+            hide('hon-skeleton');
+            if (data.status === 'empty' || !data.profile_id) {
+                candidate = null;
+                show('hon-empty');
+            } else {
+                candidate = data;
+                renderCard();
+                show('hon-card');
+                u('#hon-card').removeClass('leave').addClass('enter');
+                requestAnimationFrame(() => { u('#hon-card').removeClass('enter'); });
+            }
+        } catch (e) {
+            hide('hon-skeleton');
+            show('hon-empty');
+        }
+    }
+
+    function renderCard() {
+        const c = candidate;
+        u('#hon-img').attr('src', c.avatar_url || '/_static/img/avatar-placeholder.svg')
+                      .attr('alt', c.first_name || c.username);
+        u('#hon-name').text(c.first_name || c.username);
+        u('#hon-age').text(c.age || '');
+        u('#hon-sex').text((c.sex || '').toUpperCase());
+        const pct = Math.max(0, Math.min(100, Math.round((c.score || 0) * 100)));
+        u('#hon-hotness').text(pct + '% \u00b7 ' + (c.votes || 0) + ' vote' + ((c.votes || 0) === 1 ? '' : 's'));
+        u('#hon-bar').css('width', pct + '%');
+        u('#hon-profile-link').attr('href', '/profile-view/' + c.profile_id);
+        u('#hon-message-link').attr('href', '/mail#compose?to=' + c.username);
+
+        if (c.is_online) { show('hon-online-badge'); } else { hide('hon-online-badge'); }
+        if (!c.is_logged) { show('hon-login-hint'); } else { hide('hon-login-hint'); }
+    }
+
+    async function vote(score) {
+        if (voting || !candidate) return;
+        if (!candidate.is_logged) { window.location.href = '/login'; return; }
+
+        voting = true;
+        u('#hon-hot, #hon-not').attr('disabled', true);
+
+        const flash = score === 1 ? '\uD83D\uDD25 Hot!' : '\u2744\uFE0F Not.';
+        u('#hon-flash').text(flash).removeClass('hidden');
+
+        try {
+            await fetch('/oauth2/hotornot/vote', {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: candidate.profile_id, score })
+            });
+        } catch (_) {}
+
+        u('#hon-card').addClass('leave');
+        setTimeout(async () => {
+            await loadNext();
+            voting = false;
+            u('#hon-hot, #hon-not').attr('disabled', false);
+        }, 230);
+    }
+
+    u('#hon-hot').on('click', () => vote(1));
+    u('#hon-not').on('click', () => vote(0));
+
+    loadNext();
+</script>
+</BaseLayout>

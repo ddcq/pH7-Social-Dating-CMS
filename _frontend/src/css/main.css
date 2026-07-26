@@ -1,0 +1,21 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
+
+@import './valentine.css';
+@import './animations.css';
+@import './navbar.css';
+
+@layer base {
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(244,106,132,0.03) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 85% 80%, rgba(244,106,132,0.025) 0%, transparent 55%);
+    pointer-events: none;
+    z-index: 0;
+  }
+}

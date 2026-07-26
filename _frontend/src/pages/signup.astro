@@ -1,0 +1,220 @@
+---
+import BaseLayout from '../layouts/base.astro';
+import Navbar from '../components/navbar.astro';
+import Footer from '../components/footer.astro';
+import '../css/main.css';
+---
+
+<BaseLayout title="Inscription" description="Créez votre profil en quelques secondes.">
+<Navbar />
+
+<main class="relative flex-1 flex items-center justify-center px-6 py-12 md:py-16">
+    <div class="anim-blob absolute -top-20 -left-20 w-[350px] h-[350px] rounded-full bg-primary/[0.05] blur-3xl pointer-events-none"></div>
+    <div class="anim-blob-2 absolute -bottom-24 -right-24 w-[300px] h-[300px] rounded-full bg-primary/[0.04] blur-3xl pointer-events-none"></div>
+
+    <div class="relative w-full max-w-5xl grid grid-cols-1 lg:grid-cols-5 gap-10 lg:gap-12 items-center">
+
+        <div class="hidden lg:flex lg:col-span-2 flex-col items-center text-center space-y-5">
+            <div class="w-20 h-20 rounded-full bg-primary/[0.08] flex items-center justify-center">
+                <i data-lucide="sparkles" class="w-10 h-10 text-primary"></i>
+            </div>
+            <h1 class="text-3xl font-bold text-dark leading-tight">Rejoignez<br>ddSeekYou</h1>
+            <p class="text-gray text-base leading-relaxed max-w-xs">Créez votre profil en quelques secondes et commencez à rencontrer des personnes près de chez vous.</p>
+            <div class="flex items-center gap-3 pt-2">
+                <span class="flex items-center gap-1.5 text-sm text-gray">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-primary"></i> 100% gratuit
+                </span>
+                <span class="w-1 h-1 rounded-full bg-border"></span>
+                <span class="flex items-center gap-1.5 text-sm text-gray">
+                    <i data-lucide="lock" class="w-4 h-4 text-primary"></i> Sans engagement
+                </span>
+            </div>
+        </div>
+
+        <div class="lg:col-span-3 w-full max-w-lg mx-auto">
+            <div class="bg-white rounded-[24px] shadow-premium p-7 sm:p-9">
+                <div class="lg:hidden flex flex-col items-center text-center mb-6">
+                    <div class="w-14 h-14 rounded-full bg-primary/[0.08] flex items-center justify-center mb-3">
+                        <i data-lucide="sparkles" class="w-7 h-7 text-primary"></i>
+                    </div>
+                    <h1 class="text-2xl font-bold text-dark">Créer un compte</h1>
+                </div>
+
+                <div class="hidden lg:block mb-6">
+                    <h2 class="text-2xl font-bold text-dark mb-1">Créer un compte</h2>
+                    <p class="text-gray text-sm">C'est rapide et facile. Remplissez les champs ci-dessous.</p>
+                </div>
+
+                <div id="alert-error" class="hidden mb-5 px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-red-600 text-sm flex items-center gap-2">
+                    <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                    <span id="alert-error-text"></span>
+                </div>
+
+                <div id="alert-success" class="hidden mb-5 px-4 py-3 rounded-xl bg-green-50 border border-green-200 text-green-600 text-sm flex items-center gap-2">
+                    <i data-lucide="check-circle" class="w-4 h-4 shrink-0"></i>
+                    <span>Compte créé ! Redirection...</span>
+                </div>
+
+                <form id="signupForm" class="space-y-4">
+                    <div class="flex flex-col gap-1.5">
+                        <label for="email" class="text-sm font-medium text-dark">Adresse email</label>
+                        <input type="email" id="email" name="email" placeholder="vous@exemple.fr"
+                            class="w-full px-4 py-3 rounded-xl border border-border bg-white text-dark text-[0.95rem] outline-none transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary/10 placeholder:text-gray/50"
+                            required autocomplete="email">
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <label for="username" class="text-sm font-medium text-dark">Nom d'utilisateur</label>
+                        <input type="text" id="username" name="username" placeholder="votreNom"
+                            class="w-full px-4 py-3 rounded-xl border border-border bg-white text-dark text-[0.95rem] outline-none transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary/10 placeholder:text-gray/50"
+                            required autocomplete="username" minlength="3" maxlength="30" pattern="[a-zA-Z0-9_-]+">
+                        <span class="text-gray text-[0.8rem]">3-30 caractères, lettres/chiffres/tirets</span>
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <label for="password" class="text-sm font-medium text-dark">Mot de passe</label>
+                        <input type="password" id="password" name="password" placeholder="••••••••"
+                            class="w-full px-4 py-3 rounded-xl border border-border bg-white text-dark text-[0.95rem] outline-none transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary/10 placeholder:text-gray/50"
+                            required autocomplete="new-password" minlength="6">
+                        <span class="text-gray text-[0.8rem]">Au moins 6 caractères</span>
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <label class="text-sm font-medium text-dark">Je suis</label>
+                        <div class="flex gap-4">
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="radio" name="sex" value="female" class="w-[18px] h-[18px] accent-primary" checked>
+                                <span class="text-sm text-dark">Femme</span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="radio" name="sex" value="male" class="w-[18px] h-[18px] accent-primary">
+                                <span class="text-sm text-dark">Homme</span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="radio" name="sex" value="couple" class="w-[18px] h-[18px] accent-primary">
+                                <span class="text-sm text-dark">Couple</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <label class="text-sm font-medium text-dark">À la recherche de</label>
+                        <div class="flex gap-4">
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" name="match_sex" value="female" class="w-[18px] h-[18px] rounded-lg border-border accent-primary" checked>
+                                <span class="text-sm text-dark">Femme</span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" name="match_sex" value="male" class="w-[18px] h-[18px] rounded-lg border-border accent-primary">
+                                <span class="text-sm text-dark">Homme</span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" name="match_sex" value="couple" class="w-[18px] h-[18px] rounded-lg border-border accent-primary">
+                                <span class="text-sm text-dark">Couple</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <label for="birth_date" class="text-sm font-medium text-dark">Date de naissance</label>
+                        <input type="date" id="birth_date" name="birth_date"
+                            class="w-full px-4 py-3 rounded-xl border border-border bg-white text-dark text-[0.95rem] outline-none transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary/10"
+                            required min="1920-01-01" max="2008-12-31">
+                        <span class="text-gray text-[0.8rem]">Vous devez avoir au moins 18 ans</span>
+                    </div>
+
+                    <button type="submit" id="submitBtn"
+                        class="btn-spring btn-shimmer glow-primary w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-primary text-white rounded-full text-[0.95rem] font-semibold no-underline mt-2">
+                        <span id="btn-text">Créer mon compte</span>
+                        <span id="btn-loading" class="hidden">
+                            <svg class="animate-spin w-5 h-5 text-white" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                            </svg>
+                        </span>
+                    </button>
+                </form>
+
+                <div class="relative my-6">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-border"></div>
+                    </div>
+                    <div class="relative flex justify-center">
+                        <span class="bg-white px-4 text-gray text-xs font-medium uppercase tracking-wider">ou</span>
+                    </div>
+                </div>
+
+                <p class="text-center text-gray text-sm">
+                    Déjà inscrit ?<br>
+                    <a href="/login" class="text-primary font-semibold no-underline transition-colors hover:text-hover">Se connecter</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</main>
+
+<Footer />
+
+<script>
+    import { apiPost } from '../lib/api.js';
+    import u from 'umbrellajs';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const form = u('#signupForm');
+      if (!form.length) return;
+
+      const alertError = u('#alert-error');
+      const alertErrorText = u('#alert-error-text');
+      const alertSuccess = u('#alert-success');
+      const submitBtn = u('#submitBtn');
+      const btnText = u('#btn-text');
+      const btnLoading = u('#btn-loading');
+
+      form.on('submit', async (e) => {
+        e.preventDefault();
+
+        alertError.addClass('hidden');
+        alertSuccess.addClass('hidden');
+
+        const email = u('#email').first().value.trim();
+        const username = u('#username').first().value.trim();
+        const password = u('#password').first().value;
+        const birthDate = u('#birth_date').first().value;
+        const sexEl = u('input[name="sex"]:checked');
+        const sex = sexEl.length ? sexEl.first().value : '';
+        const matchSex = [...u('input[name="match_sex"]:checked').nodes].map(c => c.value);
+
+        if (!email || !username || !password || !birthDate) {
+          alertErrorText.text('Veuillez remplir tous les champs.');
+          alertError.removeClass('hidden');
+          return;
+        }
+
+        submitBtn.attr('disabled', true);
+        btnText.addClass('hidden');
+        btnLoading.removeClass('hidden');
+
+        try {
+          const data = await apiPost('/oauth2/user/register', {
+            email, username, password, sex, match_sex: matchSex, birth_date: birthDate
+          });
+
+          if (!data || data.status === 'failed') {
+            alertErrorText.text(data?.msg || 'Erreur lors de l\'inscription.');
+            alertError.removeClass('hidden');
+          } else {
+            alertSuccess.removeClass('hidden');
+            setTimeout(() => { window.location.href = '/profile?edit=1'; }, 800);
+          }
+        } catch (err) {
+          alertErrorText.text('Erreur de connexion au serveur.');
+          alertError.removeClass('hidden');
+        } finally {
+          submitBtn.attr('disabled', false);
+          btnText.removeClass('hidden');
+          btnLoading.addClass('hidden');
+        }
+      });
+    });
+</script>
+</BaseLayout>

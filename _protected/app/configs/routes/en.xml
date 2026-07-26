@@ -219,6 +219,10 @@
     <!-- OAuth2 Browse (Meet People) API (session-based) -->
       <route url="oauth2/browse" path="system/modules" module="oauth2" controller="browse" action="index" />
 
+    <!-- OAuth2 Photo Gallery API (session-based) -->
+      <route url="api/photo-gallery" path="system/modules" module="oauth2" controller="photogallery" action="index" />
+      <route url="api/photo-gallery/create" path="system/modules" module="oauth2" controller="photogallery" action="create" />
+
     <!-- OAuth2 Hot or Not API (session-based) -->
       <route url="oauth2/hotornot" path="system/modules" module="oauth2" controller="hotornot" action="browse" />
       <route url="oauth2/hotornot/vote" path="system/modules" module="oauth2" controller="hotornot" action="vote" />
@@ -235,6 +239,45 @@
       <route url="oauth2/mail/([0-9]+)/restore" path="system/modules" module="oauth2" controller="mail" action="setrestore" vars="id" />
       <route url="oauth2/mail/([0-9]+)/delete" path="system/modules" module="oauth2" controller="mail" action="setdelete" vars="id" />
       <route url="oauth2/mail/unread-count" path="system/modules" module="oauth2" controller="mail" action="unreadcount" />
+
+    <!-- OAuth2 Forum API (session-based) -->
+      <route url="oauth2/forum/categories" path="system/modules" module="oauth2" controller="forum" action="categories" />
+      <route url="oauth2/forum/topics" path="system/modules" module="oauth2" controller="forum" action="topics" />
+      <route url="oauth2/forum/topic/([0-9]+)" path="system/modules" module="oauth2" controller="forum" action="topic" vars="id" />
+      <route url="oauth2/forum/topic" path="system/modules" module="oauth2" controller="forum" action="createtopic" />
+      <route url="oauth2/forum/topic/([0-9]+)/reply" path="system/modules" module="oauth2" controller="forum" action="reply" vars="id" />
+      <route url="oauth2/forum/search" path="system/modules" module="oauth2" controller="forum" action="search" />
+      <route url="oauth2/forum" path="system/modules" module="oauth2" controller="forum" action="index" />
+
+    <!-- OAuth2 Friends API (session-based) -->
+      <route url="oauth2/friends/pending" path="system/modules" module="oauth2" controller="friend" action="pending" />
+      <route url="oauth2/friends/count" path="system/modules" module="oauth2" controller="friend" action="count" />
+      <route url="oauth2/friends/([0-9]+)/accept" path="system/modules" module="oauth2" controller="friend" action="accept" vars="profile_id" />
+      <route url="oauth2/friends/([0-9]+)/reject" path="system/modules" module="oauth2" controller="friend" action="reject" vars="profile_id" />
+      <route url="oauth2/friends" path="system/modules" module="oauth2" controller="friend" action="index" />
+
+    <!-- OAuth2 Visitor Tracking API (session-based) -->
+      <route url="oauth2/user/visitors/count" path="system/modules" module="oauth2" controller="visitor" action="count" />
+      <route url="oauth2/user/visitors" path="system/modules" module="oauth2" controller="visitor" action="index" />
+
+    <!-- OAuth2 User Settings API (session-based) -->
+      <route url="oauth2/user/settings/password" path="system/modules" module="oauth2" controller="settings" action="password" />
+      <route url="oauth2/user/settings/email" path="system/modules" module="oauth2" controller="settings" action="email" />
+      <route url="oauth2/user/settings/privacy" path="system/modules" module="oauth2" controller="settings" action="getprivacy" />
+      <route url="oauth2/user/settings/privacy/update" path="system/modules" module="oauth2" controller="settings" action="updateprivacy" />
+      <route url="oauth2/user/settings/notifications" path="system/modules" module="oauth2" controller="settings" action="getnotifications" />
+      <route url="oauth2/user/settings/notifications/update" path="system/modules" module="oauth2" controller="settings" action="updatenotifications" />
+      <route url="oauth2/user/account" path="system/modules" module="oauth2" controller="settings" action="deleteaccount" />
+
+    <!-- OAuth2 Password Recovery API (public) -->
+      <route url="oauth2/forgot-password" path="system/modules" module="oauth2" controller="password" action="forgot" />
+      <route url="oauth2/reset-password" path="system/modules" module="oauth2" controller="password" action="reset" />
+
+    <!-- OAuth2 Comments API (session-based) -->
+      <route url="oauth2/comments/([a-zA-Z]+)/([0-9]+)/count" path="system/modules" module="oauth2" controller="comment" action="count" vars="type,id" />
+      <route url="oauth2/comments/([a-zA-Z]+)/([0-9]+)" path="system/modules" module="oauth2" controller="comment" action="read" vars="type,id" />
+      <route url="oauth2/comments/([a-zA-Z]+)/([0-9]+)/add" path="system/modules" module="oauth2" controller="comment" action="add" vars="type,id" />
+      <route url="oauth2/comments/([0-9]+)/delete" path="system/modules" module="oauth2" controller="comment" action="delete" vars="comment_id" />
 
     <!-- OAuth2 Random Avatar (no auth required — used as <img> src) -->
       <route url="oauth2/user/random-avatar/([a-zA-Z0-9_-]+)" path="system/modules" module="oauth2" controller="user" action="randomavatar" vars="username" />

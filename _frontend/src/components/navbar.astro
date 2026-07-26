@@ -1,0 +1,307 @@
+---
+interface Props {
+  landing?: boolean;
+}
+
+const { landing = false } = Astro.props;
+---
+
+{landing && (
+<nav id="navbar" class="anim-nav fixed top-0 inset-x-0 z-50 h-[90px] glass shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition-shadow duration-300 flex items-center px-[clamp(1rem,4vw,3rem)]">
+    <a href="/" class="flex items-center gap-2.5 shrink-0 no-underline">
+        <svg class="w-8 h-8 text-primary transition-transform duration-300 hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+        </svg>
+        <span class="text-dark font-bold text-[1.35rem]">ddSeekYou</span>
+    </a>
+
+    <ul id="navMenu" class="hidden md:flex items-center gap-1 mx-auto relative list-none p-0 m-0">
+        <div id="pill" class="navbar__pill" data-hidden="true"></div>
+        <li><a href="/"         class="navbar__link relative z-10 px-[1.15rem] py-[0.55rem] rounded-full text-[0.925rem] font-medium text-gray no-underline transition-colors duration-200 hover:text-primary hover:bg-primary/[0.06]">Accueil</a></li>
+        <li><a href="#comment" class="navbar__link relative z-10 px-[1.15rem] py-[0.55rem] rounded-full text-[0.925rem] font-medium text-gray no-underline transition-colors duration-200 hover:text-primary hover:bg-primary/[0.06]">Comment ça marche</a></li>
+        <li><a href="#temoignages" class="navbar__link relative z-10 px-[1.15rem] py-[0.55rem] rounded-full text-[0.925rem] font-medium text-gray no-underline transition-colors duration-200 hover:text-primary hover:bg-primary/[0.06]">Témoignages</a></li>
+        <li><a href="#conseils" class="navbar__link relative z-10 px-[1.15rem] py-[0.55rem] rounded-full text-[0.925rem] font-medium text-gray no-underline transition-colors duration-200 hover:text-primary hover:bg-primary/[0.06]">Conseils</a></li>
+    </ul>
+
+    <a href="/login" class="hidden md:inline-flex items-center gap-1.5 px-5 py-2.5 bg-primary text-white rounded-full text-[0.9rem] font-semibold no-underline shrink-0 btn-spring btn-shimmer glow-primary hover:bg-hover">
+        Se connecter
+    </a>
+
+    <button id="menuToggle" class="md:hidden ml-auto p-2 rounded-lg transition-colors hover:bg-black/5" aria-label="Menu">
+        <i data-lucide="menu" class="w-5 h-5 text-dark"></i>
+    </button>
+</nav>
+
+<div id="navOverlay" class="navbar__overlay fixed inset-0 bg-black/30 z-[998]"></div>
+
+<aside id="navDrawer" class="navbar__drawer fixed top-0 right-0 w-[min(320px,85vw)] h-dvh bg-white z-[999] p-6 flex flex-col shadow-[-4px_0_24px_rgba(0,0,0,0.08)] overflow-y-auto">
+    <div class="flex items-center justify-between mb-6 pb-4 border-b border-border">
+        <a href="/" class="flex items-center gap-2 no-underline">
+            <svg class="w-7 h-7 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+            </svg>
+            <span class="font-bold text-lg text-dark">ddSeekYou</span>
+        </a>
+        <button id="menuClose" class="p-1.5 rounded-lg transition-colors hover:bg-black/5" aria-label="Fermer">
+            <i data-lucide="x" class="w-5 h-5 text-gray"></i>
+        </button>
+    </div>
+
+    <ul class="flex flex-col gap-1 list-none p-0 m-0 flex-1">
+        <li><a href="/"         class="flex items-center gap-3 px-4 py-3 rounded-xl text-dark font-medium no-underline transition-colors hover:bg-primary/[0.08] hover:text-primary">
+            <i data-lucide="home" class="w-5 h-5 shrink-0"></i> Accueil
+        </a></li>
+        <li><a href="#comment" class="flex items-center gap-3 px-4 py-3 rounded-xl text-dark font-medium no-underline transition-colors hover:bg-primary/[0.08] hover:text-primary">
+            <i data-lucide="circle-question" class="w-5 h-5 shrink-0"></i> Comment ça marche
+        </a></li>
+        <li><a href="#temoignages" class="flex items-center gap-3 px-4 py-3 rounded-xl text-dark font-medium no-underline transition-colors hover:bg-primary/[0.08] hover:text-primary">
+            <i data-lucide="quote" class="w-5 h-5 shrink-0"></i> Témoignages
+        </a></li>
+        <li><a href="#conseils" class="flex items-center gap-3 px-4 py-3 rounded-xl text-dark font-medium no-underline transition-colors hover:bg-primary/[0.08] hover:text-primary">
+            <i data-lucide="lightbulb" class="w-5 h-5 shrink-0"></i> Conseils
+        </a></li>
+    </ul>
+
+    <div class="mt-6 pt-4 border-t border-border">
+        <a href="/login" class="flex items-center justify-center gap-2 w-full py-3 bg-primary text-white rounded-full font-semibold no-underline transition-colors hover:bg-hover">
+            <i data-lucide="log-in" class="w-4 h-4"></i> Se connecter
+        </a>
+    </div>
+</aside>
+
+<div class="h-[90px]"></div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const links = document.querySelectorAll('#navMenu .navbar__link');
+        const pill  = document.getElementById('pill');
+        let currentPath = location.pathname === '/' ? '/' : location.hash || '#';
+
+        function updatePill() {
+            let active = null;
+            links.forEach(l => {
+                const href = l.getAttribute('href');
+                const match = href === '/' ? currentPath === '/' : currentPath === href;
+                l.classList.toggle('text-primary', match);
+                if (match) active = l;
+            });
+            if (active) {
+                const parentRect = active.closest('ul').getBoundingClientRect();
+                const linkRect   = active.getBoundingClientRect();
+                pill.style.left   = (linkRect.left - parentRect.left) + 'px';
+                pill.style.width  = linkRect.width + 'px';
+                pill.removeAttribute('data-hidden');
+            } else {
+                pill.setAttribute('data-hidden', 'true');
+            }
+        }
+
+        updatePill();
+        window.addEventListener('resize', updatePill);
+        links.forEach(l => {
+            l.addEventListener('click', () => {
+                currentPath = l.getAttribute('href');
+                updatePill();
+            });
+        });
+
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            navbar.classList.toggle('shadow-premium', window.scrollY > 10);
+        }, { passive: true });
+
+        const toggle  = document.getElementById('menuToggle');
+        const close   = document.getElementById('menuClose');
+        const overlay = document.getElementById('navOverlay');
+        const drawer  = document.getElementById('navDrawer');
+
+        function openDrawer() {
+            drawer.classList.add('open');
+            overlay.classList.add('visible');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeDrawer() {
+            drawer.classList.remove('open');
+            overlay.classList.remove('visible');
+            document.body.style.overflow = '';
+        }
+
+        toggle.addEventListener('click', openDrawer);
+        close.addEventListener('click', closeDrawer);
+        overlay.addEventListener('click', closeDrawer);
+        drawer.querySelectorAll('a').forEach(a => a.addEventListener('click', closeDrawer));
+    });
+</script>
+)}
+
+{!landing && (
+<nav class="bg-[#FFF9F8] shadow-sm border-b border-[#F1E9E7] sticky top-0 z-50">
+    <div class="container mx-auto px-4 flex items-center justify-between h-14">
+        <a href="/" class="flex items-center gap-2 text-primary font-bold text-xl">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+            </svg>
+            ddSeekYou
+        </a>
+
+        <div class="hidden lg:flex items-center gap-1">
+            <div class="relative group pb-2 pt-1">
+                <button class="flex items-center gap-1 px-3 py-2 text-sm font-medium text-gray hover:text-primary rounded-lg hover:bg-primary/5">
+                    <i class="fa fa-users"></i> People <i class="fa fa-chevron-down text-[10px] ml-0.5"></i>
+                </button>
+                <ul class="hidden group-hover:block absolute left-0 top-full w-52 bg-white rounded-xl border border-gray/10 shadow-xl p-2 z-50">
+                    <li><a href="/browse" class="block px-3 py-2 text-sm text-dark rounded-lg hover:bg-primary/5 hover:text-primary">Browse</a></li>
+                    <li class="px-3 py-1 text-xs font-semibold text-gray/60 uppercase tracking-wide mt-1">Search</li>
+                    <li><a href="/quick-search-people" class="block px-3 py-2 text-sm text-dark rounded-lg hover:bg-primary/5 hover:text-primary">Quick Search</a></li>
+                    <li><a href="/advanced-search-people" class="block px-3 py-2 text-sm text-dark rounded-lg hover:bg-primary/5 hover:text-primary">Advanced Search</a></li>
+                    <li><a href="/dating/" class="block px-3 py-2 text-sm text-dark rounded-lg hover:bg-primary/5 hover:text-primary">People Nearby</a></li>
+                    <li><a href="/friends" class="block px-3 py-2 text-sm text-dark rounded-lg hover:bg-primary/5 hover:text-primary">Amis</a></li>
+                    <li><a href="/visitors" class="block px-3 py-2 text-sm text-dark rounded-lg hover:bg-primary/5 hover:text-primary">Visiteurs</a></li>
+                    <li class="px-3 py-1 text-xs font-semibold text-gray/60 uppercase tracking-wide mt-1">Birthdays</li>
+                    <li><a href="/user/birthday-people/all" class="block px-3 py-2 text-sm text-dark rounded-lg hover:bg-primary/5 hover:text-primary">All</a></li>
+                    <li><a href="/user/birthday-people/male" class="block px-3 py-2 text-sm text-dark rounded-lg hover:bg-primary/5 hover:text-primary">Men</a></li>
+                    <li><a href="/user/birthday-people/female" class="block px-3 py-2 text-sm text-dark rounded-lg hover:bg-primary/5 hover:text-primary">Women</a></li>
+                    <li><a href="/user/birthday-people/couple" class="block px-3 py-2 text-sm text-dark rounded-lg hover:bg-primary/5 hover:text-primary">Couple</a></li>
+                </ul>
+            </div>
+
+            <a href="/free-chat-room" class="flex items-center gap-1 px-3 py-2 text-sm font-medium text-gray hover:text-primary rounded-lg hover:bg-primary/5">
+                <i class="fa fa-weixin"></i> Chat
+            </a>
+
+            <div class="relative group pb-2 pt-1">
+                <button class="flex items-center gap-1 px-3 py-2 text-sm font-medium text-gray hover:text-primary rounded-lg hover:bg-primary/5">
+                    <i class="fa fa-picture-o"></i> Photo <i class="fa fa-chevron-down text-[10px] ml-0.5"></i>
+                </button>
+                <ul class="hidden group-hover:block absolute left-0 top-full w-48 bg-white rounded-xl border border-gray/10 shadow-xl p-2 z-50">
+                    <li><a href="/photo-gallery" class="block px-3 py-2 text-sm text-dark rounded-lg hover:bg-primary/5 hover:text-primary">Photos</a></li>
+                    <li><a href="/hot-or-not" class="block px-3 py-2 text-sm text-dark rounded-lg hover:bg-primary/5 hover:text-primary">Hot Or Not</a></li>
+                    <li><a href="/picture/main/search" class="block px-3 py-2 text-sm text-dark rounded-lg hover:bg-primary/5 hover:text-primary">Search</a></li>
+                </ul>
+            </div>
+
+            <div class="relative group pb-2 pt-1">
+                <button class="flex items-center gap-1 px-3 py-2 text-sm font-medium text-gray hover:text-primary rounded-lg hover:bg-primary/5">
+                    <i class="fa fa-youtube-play"></i> Video <i class="fa fa-chevron-down text-[10px] ml-0.5"></i>
+                </button>
+                <ul class="hidden group-hover:block absolute left-0 top-full w-48 bg-white rounded-xl border border-gray/10 shadow-xl p-2 z-50">
+                    <li><a href="/video" class="block px-3 py-2 text-sm text-dark rounded-lg hover:bg-primary/5 hover:text-primary">Videos</a></li>
+                    <li><a href="/video/main/search" class="block px-3 py-2 text-sm text-dark rounded-lg hover:bg-primary/5 hover:text-primary">Search</a></li>
+                </ul>
+            </div>
+
+            <div class="relative group pb-2 pt-1">
+                <button class="flex items-center gap-1 px-3 py-2 text-sm font-medium text-gray hover:text-primary rounded-lg hover:bg-primary/5">
+                    <i class="fa fa-comments-o"></i> Discussions <i class="fa fa-chevron-down text-[10px] ml-0.5"></i>
+                </button>
+                <ul class="hidden group-hover:block absolute left-0 top-full w-48 bg-white rounded-xl border border-gray/10 shadow-xl p-2 z-50">
+                    <li><a href="/forum" class="block px-3 py-2 text-sm text-dark rounded-lg hover:bg-primary/5 hover:text-primary">Discussions</a></li>
+                    <li><a href="/forum/search" class="block px-3 py-2 text-sm text-dark rounded-lg hover:bg-primary/5 hover:text-primary">Search</a></li>
+                </ul>
+            </div>
+
+            <a href="/mail" class="flex items-center gap-1 px-3 py-2 text-sm font-medium text-gray hover:text-primary rounded-lg hover:bg-primary/5">
+                <i class="fa fa-envelope-o"></i> Messages
+            </a>
+
+            <div id="user-menu" class="relative group pb-2 pt-1 hidden">
+                <button class="flex items-center gap-2 px-2 py-1.5 rounded-full hover:bg-primary/5 transition-colors">
+                    <img id="user-menu-avatar" src="/_static/img/avatar-placeholder.svg" alt="" class="w-8 h-8 rounded-full object-cover border-2 border-white shadow-sm">
+                    <span id="user-menu-name" class="text-sm font-medium text-dark max-w-[100px] truncate"></span>
+                    <i class="fa fa-chevron-down text-[10px] text-gray"></i>
+                </button>
+                <ul class="hidden group-hover:block absolute right-0 top-full w-48 bg-white rounded-xl border border-gray/10 shadow-xl p-2 z-50">
+                    <li><a href="/profile" class="flex items-center gap-2 px-3 py-2 text-sm text-dark rounded-lg hover:bg-primary/5 hover:text-primary"><i class="fa fa-user w-4 text-center"></i> Profile</a></li>
+                    <li><a href="/settings" class="flex items-center gap-2 px-3 py-2 text-sm text-dark rounded-lg hover:bg-primary/5 hover:text-primary"><i class="fa fa-cog w-4 text-center"></i> Account</a></li>
+                    <li class="border-t border-gray/10 mt-1 pt-1"><a href="/logout" class="flex items-center gap-2 px-3 py-2 text-sm text-red-500 rounded-lg hover:bg-red-50"><i class="fa fa-sign-out w-4 text-center"></i> Déconnexion</a></li>
+                </ul>
+            </div>
+
+            <a id="user-menu-login" href="/login" class="flex items-center gap-1 px-3 py-2 text-sm font-medium text-gray hover:text-primary rounded-lg hover:bg-primary/5 hidden">
+                <i class="fa fa-sign-in"></i> Connexion
+            </a>
+        </div>
+
+        <div class="lg:hidden relative">
+            <button id="mobile-menu-btn" class="p-2 rounded-lg text-gray hover:bg-primary/5">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+            <ul id="mobile-menu" class="hidden absolute right-0 top-full mt-2 w-72 bg-white rounded-xl border border-gray/10 shadow-xl p-2 z-50 max-h-[80vh] overflow-y-auto">
+                <li id="mobile-user-info" class="hidden px-3 py-3 border-b border-gray/10 mb-1">
+                    <div class="flex items-center gap-3">
+                        <img id="mobile-user-avatar" src="/_static/img/avatar-placeholder.svg" alt="" class="w-10 h-10 rounded-full object-cover border-2 border-white shadow-sm">
+                        <div>
+                            <div id="mobile-user-name" class="font-semibold text-dark text-sm"></div>
+                            <a href="/profile" class="text-xs text-primary hover:text-hover">Voir mon profil</a>
+                        </div>
+                    </div>
+                </li>
+                <li><a href="/browse" class="block px-3 py-2 text-sm font-medium text-dark rounded-lg hover:bg-primary/5 hover:text-primary">Browse</a></li>
+                <li><a href="/friends" class="block px-3 py-2 text-sm text-dark rounded-lg hover:bg-primary/5 hover:text-primary">Amis</a></li>
+                <li><a href="/visitors" class="block px-3 py-2 text-sm text-dark rounded-lg hover:bg-primary/5 hover:text-primary">Visiteurs</a></li>
+                <li class="px-3 py-1 text-xs font-semibold text-gray/60 uppercase tracking-wide mt-1">Chat</li>
+                <li><a href="/free-chat-room" class="block px-3 py-2 text-sm text-dark rounded-lg hover:bg-primary/5 hover:text-primary">Chat Rooms</a></li>
+                <li class="px-3 py-1 text-xs font-semibold text-gray/60 uppercase tracking-wide mt-1">Photo</li>
+                <li><a href="/photo-gallery" class="block px-3 py-2 text-sm text-dark rounded-lg hover:bg-primary/5 hover:text-primary">Photos</a></li>
+                <li><a href="/hot-or-not" class="block px-3 py-2 text-sm text-dark rounded-lg hover:bg-primary/5 hover:text-primary">Hot Or Not</a></li>
+                <li class="px-3 py-1 text-xs font-semibold text-gray/60 uppercase tracking-wide mt-1">Video</li>
+                <li><a href="/video" class="block px-3 py-2 text-sm text-dark rounded-lg hover:bg-primary/5 hover:text-primary">Videos</a></li>
+                <li class="px-3 py-1 text-xs font-semibold text-gray/60 uppercase tracking-wide mt-1">Discussions</li>
+                <li><a href="/forum" class="block px-3 py-2 text-sm text-dark rounded-lg hover:bg-primary/5 hover:text-primary">Discussions</a></li>
+                <li><a href="/mail" class="block px-3 py-2 text-sm font-medium text-dark rounded-lg hover:bg-primary/5 hover:text-primary">Messages</a></li>
+                <li id="mobile-link-profile" class="hidden"><a href="/profile" class="block px-3 py-2 text-sm font-medium text-dark rounded-lg hover:bg-primary/5 hover:text-primary">Profile</a></li>
+                <li id="mobile-link-settings" class="hidden"><a href="/settings" class="block px-3 py-2 text-sm text-dark rounded-lg hover:bg-primary/5 hover:text-primary">Paramètres</a></li>
+                <li id="mobile-link-logout" class="hidden border-t border-gray/10 mt-1 pt-1"><a href="/logout" class="block px-3 py-2 text-sm text-red-500 rounded-lg hover:bg-red-50">Déconnexion</a></li>
+                <li id="mobile-link-login" class="border-t border-gray/10 mt-1 pt-1"><a href="/login" class="block px-3 py-2 text-sm font-medium text-primary rounded-lg hover:bg-primary/5">Se connecter</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+<script is:inline>
+document.getElementById('mobile-menu-btn')?.addEventListener('click', function() {
+    document.getElementById('mobile-menu')?.classList.toggle('hidden');
+});
+document.addEventListener('click', function(e) {
+    var menu = document.getElementById('mobile-menu');
+    var btn = document.getElementById('mobile-menu-btn');
+    if (menu && btn && !menu.contains(e.target) && !btn.contains(e.target)) {
+        menu.classList.add('hidden');
+    }
+});
+
+fetch('/oauth2/user/profile', { credentials: 'same-origin' }).then(function(r) {
+    if (!r.ok) throw new Error();
+    return r.json();
+}).then(function(p) {
+    var avatar = p.avatar_url || '/_static/img/avatar-placeholder.svg';
+    var name = p.first_name || p.username || '';
+
+    var desktopMenu = document.getElementById('user-menu');
+    if (desktopMenu) {
+        document.getElementById('user-menu-avatar').src = avatar;
+        document.getElementById('user-menu-name').textContent = name;
+        desktopMenu.classList.remove('hidden');
+    }
+
+    document.getElementById('user-menu-login')?.classList.add('hidden');
+
+    var mobileInfo = document.getElementById('mobile-user-info');
+    if (mobileInfo) {
+        document.getElementById('mobile-user-avatar').src = avatar;
+        document.getElementById('mobile-user-name').textContent = name;
+        mobileInfo.classList.remove('hidden');
+    }
+    document.getElementById('mobile-link-profile')?.classList.remove('hidden');
+    document.getElementById('mobile-link-settings')?.classList.remove('hidden');
+    document.getElementById('mobile-link-logout')?.classList.remove('hidden');
+    document.getElementById('mobile-link-login')?.classList.add('hidden');
+}).catch(function() {
+    document.getElementById('user-menu-login')?.classList.remove('hidden');
+});
+</script>
+)}

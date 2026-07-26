@@ -1,0 +1,241 @@
+---
+import BaseLayout from '../layouts/base.astro';
+import Navbar from '../components/navbar.astro';
+import Footer from '../components/footer.astro';
+import '../css/main.css';
+---
+
+<BaseLayout title="Chat Gratuit" description="Rejoignez notre chat gratuit pour rencontrer de nouvelles personnes.">
+<Navbar />
+
+<main class="flex-1 py-16 md:py-20">
+    <div class="max-w-7xl mx-auto px-6">
+
+        <!-- Hero Section -->
+        <div class="text-center mb-10 anim-reveal">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 mb-4 rounded-full bg-primary/10 text-primary text-sm font-semibold">
+                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                Chat en direct
+            </div>
+            <h1 class="text-[2.2rem] lg:text-[3.4rem] font-bold text-dark leading-[1.12] tracking-tight mb-4">
+                Espace <span class="text-gradient-primary">Chat Gratuit</span>
+            </h1>
+            <p class="text-gray text-base md:text-xl leading-relaxed max-w-2xl mx-auto">
+                Rejoignez notre salon de chat pour discuter en temps réel avec d'autres membres. 
+                Rencontrez de nouvelles personnes dans une atmosphère conviviale.
+            </p>
+        </div>
+
+        <!-- Chat Container -->
+        <div class="relative">
+            <!-- Skeleton Loading -->
+            <div id="chat-skeleton" class="bg-white rounded-[24px] shadow-premium overflow-hidden">
+                <div class="p-6 border-b border-border">
+                    <div class="flex items-center gap-3">
+                        <div class="skeleton w-10 h-10 rounded-full"></div>
+                        <div class="flex-1">
+                            <div class="skeleton skeleton-title" style="width:200px"></div>
+                            <div class="skeleton skeleton-text-sm" style="width:150px"></div>
+                        </div>
+                        <div class="skeleton w-20 h-8 rounded-full"></div>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <div class="space-y-4">
+                        {[...Array(6)].map(() => (
+                            <div class="flex gap-3">
+                                <div class="skeleton w-10 h-10 rounded-full shrink-0"></div>
+                                <div class="flex-1 space-y-2">
+                                    <div class="skeleton skeleton-text-sm" style="width:120px"></div>
+                                    <div class="skeleton skeleton-text" style="width:80%"></div>
+                                    <div class="skeleton skeleton-text" style="width:60%"></div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Iframe -->
+            <div id="chat-container" class="hidden bg-white rounded-[24px] shadow-premium overflow-hidden">
+                <div class="p-4 sm:p-6 border-b border-border bg-gradient-to-r from-primary/[0.04] to-transparent">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                                <i data-lucide="users" class="w-5 h-5 text-primary"></i>
+                            </div>
+                            <div>
+                                <h2 class="font-semibold text-dark text-base sm:text-lg">Salon Principal</h2>
+                                <p id="online-count" class="text-xs text-gray">Connexion en cours...</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button id="btn-fullscreen" 
+                                class="inline-flex items-center gap-2 px-3 py-2 rounded-full border border-border bg-white text-gray text-sm font-medium transition-all duration-300 hover:border-primary/30 hover:text-primary hover:shadow-md"
+                                aria-label="Plein écran">
+                                <i data-lucide="maximize-2" class="w-4 h-4"></i>
+                                <span class="hidden sm:inline">Plein écran</span>
+                            </button>
+                            <button id="btn-refresh" 
+                                class="inline-flex items-center gap-2 px-3 py-2 rounded-full border border-border bg-white text-gray text-sm font-medium transition-all duration-300 hover:border-primary/30 hover:text-primary hover:shadow-md"
+                                aria-label="Rafraîchir">
+                                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="relative" style="height: calc(100vh - 280px); min-height: 500px;">
+                    <iframe id="chat-iframe" 
+                        class="w-full h-full border-0" 
+                        allow="microphone; camera"
+                        sandbox="allow-scripts allow-same-origin allow-popups allow-forms">
+                    </iframe>
+                </div>
+            </div>
+
+            <!-- Error State -->
+            <div id="error-state" class="hidden bg-white rounded-[24px] shadow-premium p-12 text-center">
+                <div class="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-5">
+                    <i data-lucide="alert-triangle" class="w-7 h-7 text-primary"></i>
+                </div>
+                <p id="error-msg" class="text-gray mb-5">Impossible de charger le salon de chat.</p>
+                <button id="btn-retry" 
+                    class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-primary text-white rounded-full text-[0.9rem] font-semibold btn-spring btn-shimmer glow-primary hover:bg-hover transition-colors">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    Réessayer
+                </button>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-12 anim-stagger">
+            <div class="flex gap-4 sm:gap-5 p-5 sm:p-6 rounded-2xl border border-border bg-bg card-hover hover:border-primary/20">
+                <div class="shrink-0 w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-primary/10 flex items-center justify-center">
+                    <i data-lucide="zap" class="w-5 h-5 sm:w-6 sm:h-6 text-primary"></i>
+                </div>
+                <div>
+                    <h3 class="text-[0.95rem] sm:text-base font-semibold text-dark mb-1">En temps réel</h3>
+                    <p class="text-gray text-[0.82rem] sm:text-sm leading-relaxed">Discutez instantanément avec les autres membres connectés.</p>
+                </div>
+            </div>
+
+            <div class="flex gap-4 sm:gap-5 p-5 sm:p-6 rounded-2xl border border-border bg-bg card-hover hover:border-primary/20">
+                <div class="shrink-0 w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-primary/10 flex items-center justify-center">
+                    <i data-lucide="shield-check" class="w-5 h-5 sm:w-6 sm:h-6 text-primary"></i>
+                </div>
+                <div>
+                    <h3 class="text-[0.95rem] sm:text-base font-semibold text-dark mb-1">Modéré et sûr</h3>
+                    <p class="text-gray text-[0.82rem] sm:text-sm leading-relaxed">Un environnement respectueux pour échanger en toute confiance.</p>
+                </div>
+            </div>
+
+            <div class="flex gap-4 sm:gap-5 p-5 sm:p-6 rounded-2xl border border-border bg-bg card-hover hover:border-primary/20">
+                <div class="shrink-0 w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-primary/10 flex items-center justify-center">
+                    <i data-lucide="heart" class="w-5 h-5 sm:w-6 sm:h-6 text-primary"></i>
+                </div>
+                <div>
+                    <h3 class="text-[0.95rem] sm:text-base font-semibold text-dark mb-1">100% gratuit</h3>
+                    <p class="text-gray text-[0.82rem] sm:text-sm leading-relaxed">Accédez au chat sans frais cachés, pour toujours.</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<Footer />
+
+<link rel="stylesheet" href="/_static/css/chat.css">
+
+<script>
+    import { initScrollReveal } from '../lib/scroll-reveal.js';
+    document.addEventListener('DOMContentLoaded', initScrollReveal);
+</script>
+
+<script is:inline>
+(function () {
+    var skeleton = document.getElementById('chat-skeleton');
+    var container = document.getElementById('chat-container');
+    var iframe = document.getElementById('chat-iframe');
+    var errEl = document.getElementById('error-state');
+    var errMsg = document.getElementById('error-msg');
+    var onlineCount = document.getElementById('online-count');
+    var btnRetry = document.getElementById('btn-retry');
+    var btnRefresh = document.getElementById('btn-refresh');
+    var btnFullscreen = document.getElementById('btn-fullscreen');
+    var loading = false;
+
+    var DEFAULT_CHAT_URL = 'https://ph7builder.com/addons/chat/?name=ddSeekYou&url=' + encodeURIComponent(window.location.origin) + '&skin=4';
+
+    function showError(msg) {
+        errMsg.textContent = msg || 'Impossible de charger le salon de chat.';
+        errEl.classList.remove('hidden');
+        skeleton.classList.add('hidden');
+        container.classList.add('hidden');
+    }
+
+    function showChat(url) {
+        iframe.src = url;
+        iframe.onload = function () {
+            skeleton.classList.add('hidden');
+            container.classList.remove('hidden');
+            onlineCount.textContent = 'Connecté · En ligne';
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        };
+        iframe.onerror = function () {
+            showError('Erreur lors du chargement du salon.');
+        };
+    }
+
+    async function loadChat() {
+        if (loading) return;
+        loading = true;
+
+        skeleton.classList.remove('hidden');
+        container.classList.add('hidden');
+        errEl.classList.add('hidden');
+
+        try {
+            var r = await fetch('/api/chat-config.json', { credentials: 'same-origin' });
+            if (r.ok) {
+                var data = await r.json();
+                if (data.url) {
+                    showChat(data.url);
+                    loading = false;
+                    return;
+                }
+            }
+        } catch (e) {
+            // Fallback to default URL
+        }
+
+        showChat(DEFAULT_CHAT_URL);
+        loading = false;
+    }
+
+    btnRetry.onclick = loadChat;
+
+    btnRefresh.onclick = function () {
+        skeleton.classList.remove('hidden');
+        container.classList.add('hidden');
+        iframe.src = '';
+        setTimeout(function () {
+            loadChat();
+        }, 300);
+    };
+
+    btnFullscreen.onclick = function () {
+        if (iframe.requestFullscreen) {
+            iframe.requestFullscreen();
+        } else if (iframe.webkitRequestFullscreen) {
+            iframe.webkitRequestFullscreen();
+        } else if (iframe.msRequestFullscreen) {
+            iframe.msRequestFullscreen();
+        }
+    };
+
+    loadChat();
+})();
+</script>
+
+</BaseLayout>

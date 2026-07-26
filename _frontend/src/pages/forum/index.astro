@@ -1,0 +1,100 @@
+---
+import BaseLayout from '../../layouts/base.astro';
+import Navbar from '../../components/navbar.astro';
+import Footer from '../../components/footer.astro';
+import '../../css/main.css';
+---
+
+<BaseLayout title="Discussions" description="Forum de discussions ddSeekYou.">
+<Navbar />
+
+<main class="flex-1 py-16 md:py-20">
+    <div class="max-w-4xl mx-auto px-6">
+
+        <div class="flex items-center justify-between mb-8">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-bold text-dark flex items-center gap-2">
+                    <i data-lucide="messages-square" class="w-7 h-7 text-primary"></i> Discussions
+                </h1>
+                <p class="text-gray text-sm mt-1">Rejoignez les conversations de la communauté.</p>
+            </div>
+            <a href="/forum/search"
+                class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full border border-border text-sm text-gray hover:text-primary hover:border-primary transition-colors no-underline">
+                <i data-lucide="search" class="w-4 h-4"></i> Rechercher
+            </a>
+        </div>
+
+        <!-- Skeleton -->
+        <div id="forum-skeleton" class="space-y-4">
+            {[...Array(4)].map(() => (
+                <div class="bg-white rounded-2xl shadow-premium p-6">
+                    <div class="skeleton skeleton-title" style="width:40%"></div>
+                    <div class="skeleton skeleton-text mt-3" style="width:70%"></div>
+                    <div class="skeleton skeleton-text-sm mt-2" style="width:25%"></div>
+                </div>
+            ))}
+        </div>
+
+        <!-- Error -->
+        <div id="forum-error" class="hidden bg-white rounded-2xl shadow-premium p-8 text-center">
+            <p class="text-red-500 text-sm" id="forum-error-msg"></p>
+            <button onclick="loadCategories()" class="mt-3 px-4 py-2 bg-primary text-white rounded-full text-sm font-semibold hover:bg-hover transition-colors">Réessayer</button>
+        </div>
+
+        <!-- Empty -->
+        <div id="forum-empty" class="hidden bg-white rounded-2xl shadow-premium p-10 text-center">
+            <div class="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="messages-square" class="w-8 h-8 text-primary"></i>
+            </div>
+            <h2 class="text-lg font-semibold text-dark mb-1">Aucune catégorie</h2>
+            <p class="text-sm text-gray">Le forum sera bientôt disponible.</p>
+        </div>
+
+        <!-- Categories list -->
+        <div id="forum-categories" class="hidden space-y-4"></div>
+
+    </div>
+</main>
+
+<Footer />
+
+<script is:inline>
+(function() {
+    var catEl = document.getElementById('forum-categories');
+    var skelEl = document.getElementById('forum-skeleton');
+    var errEl = document.getElementById('forum-error');
+    var emptyEl = document.getElementById('forum-empty');
+
+    function show(el) { el.classList.remove('hidden'); }
+    function hide(el) { el.classList.add('hidden'); }
+
+    window.loadCategories = function() {
+        hide(errEl); hide(emptyEl); hide(catEl); show(skelEl);
+        fetch('/oauth2/forum/categories', { credentials: 'same-origin' })
+            .then(function(r) { if (r.status === 401) { window.location.href = '/login'; return; } return r.json(); })
+            .then(function(d) {
+                hide(skelEl);
+                if (!d || d.status !== 'success' || !d.categories || d.categories.length === 0) { show(emptyEl); return; }
+                catEl.innerHTML = d.categories.map(function(c) {
+                    return '<a href="/forum/' + c.categoryId + '" class="block bg-white rounded-2xl shadow-premium p-5 sm:p-6 hover:shadow-premium-lg transition-shadow no-underline group">' +
+                        '<div class="flex items-start justify-between gap-4">' +
+                            '<div class="flex-1 min-w-0">' +
+                                '<h2 class="text-lg font-semibold text-dark group-hover:text-primary transition-colors">' + esc(c.title) + '</h2>' +
+                                '<p class="text-sm text-gray mt-1">' + c.forumCount + ' forum' + (c.forumCount !== 1 ? 's' : '') + '</p>' +
+                            '</div>' +
+                            '<i data-lucide="chevron-right" class="w-5 h-5 text-gray/40 group-hover:text-primary transition-colors shrink-0 mt-1"></i>' +
+                        '</div>' +
+                    '</a>';
+                }).join('');
+                show(catEl);
+                if (window.lucide) lucide.createIcons();
+            })
+            .catch(function(e) { hide(skelEl); document.getElementById('forum-error-msg').textContent = e.message; show(errEl); });
+    };
+
+    function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+    loadCategories();
+})();
+</script>
+</BaseLayout>

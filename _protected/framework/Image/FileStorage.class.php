@@ -191,9 +191,9 @@ class FileStorage implements Storageable
     public function resize(?int $iX = null, ?int $iY = null): self
     {
         if (!$iX) { // If height is not given
-            $iX = $this->iWidth * ($iY / $this->iHeight);
+            $iX = (int)($this->iWidth * ($iY / $this->iHeight));
         } elseif (!$iY) { // If width is not given
-            $iY = $this->iHeight * ($iX / $this->iWidth);
+            $iY = (int)($this->iHeight * ($iX / $this->iWidth));
         }
 
         $rTmp = imagecreatetruecolor($iX, $iY);
@@ -386,8 +386,8 @@ class FileStorage implements Storageable
      */
     public function watermarkText($sText, $iSize)
     {
-        $iWidthText = $this->iWidth - imagefontwidth($iSize) * mb_strlen($sText) - 3;
-        $iHeightText = $this->iHeight - imagefontheight($iSize) - 3;
+        $iWidthText = (int)($this->iWidth - imagefontwidth($iSize) * mb_strlen($sText) - 3);
+        $iHeightText = (int)($this->iHeight - imagefontheight($iSize) - 3);
 
         $rWhite = imagecolorallocate($this->rImage, 255, 255, 255);
         $rBlack = imagecolorallocate($this->rImage, 0, 0, 0);

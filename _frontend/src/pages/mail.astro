@@ -1,0 +1,342 @@
+---
+import BaseLayout from '../layouts/base.astro';
+import Navbar from '../components/navbar.astro';
+import Footer from '../components/footer.astro';
+import '../css/main.css';
+---
+
+<BaseLayout title="Messages" description="Vos conversations ddSeekYou.">
+<Navbar />
+
+<main class="flex-1 py-16 md:py-20">
+    <div class="max-w-6xl mx-auto px-6">
+        <div class="bg-white rounded-[24px] md:rounded-[30px] shadow-premium overflow-hidden flex" style="height: calc(100vh - 10rem);">
+
+            <!-- Left: Conversation list -->
+            <div id="mail-list" class="w-full lg:w-[380px] lg:min-w-[380px] lg:border-r border-border flex flex-col h-full">
+                <div class="p-5 border-b border-border flex items-center justify-between shrink-0">
+                    <h2 class="text-xl font-bold text-dark">Messages</h2>
+                    <span id="mail-unread" class="hidden px-3 py-1 rounded-full bg-primary/10 text-primary text-sm font-semibold"></span>
+                </div>
+
+                <div id="mail-error" class="hidden mx-5 mt-4 p-4 rounded-xl border border-red-300 bg-red-50 text-red-600 text-sm"></div>
+
+                <div class="flex-1 overflow-y-auto">
+                    <div id="mail-skeleton" class="space-y-4 p-5">
+                        {[...Array(5)].map(() => (
+                            <div class="flex items-center gap-3">
+                                <div class="skeleton-avatar-lg shrink-0"></div>
+                                <div class="flex-1 space-y-2">
+                                    <div class="skeleton skeleton-text-sm" style="width:33%"></div>
+                                    <div class="skeleton skeleton-text-sm" style="width:66%"></div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+
+                    <div id="mail-empty" class="hidden flex flex-col items-center justify-center h-full text-gray/40 p-8">
+                        <div class="w-20 h-20 rounded-full bg-primary/5 flex items-center justify-center mb-5">
+                            <i data-lucide="message-circle" class="w-10 h-10 text-gray/30"></i>
+                        </div>
+                        <p class="text-lg text-gray">No conversations yet</p>
+                        <p class="text-sm mt-1 text-gray/60">Start a conversation from a profile page</p>
+                    </div>
+
+                    <div id="mail-rows"></div>
+                </div>
+            </div>
+
+            <!-- Right: Thread view -->
+            <div id="mail-thread" class="hidden flex-col h-full flex-1 min-w-0">
+                <div class="p-4 border-b border-border flex items-center gap-3 shrink-0">
+                    <button id="thread-back" class="lg:hidden w-9 h-9 rounded-full border border-border bg-white flex items-center justify-center text-gray hover:border-primary/30 hover:text-primary transition-all">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                        </svg>
+                    </button>
+                    <div class="w-10 h-10 rounded-full overflow-hidden shrink-0">
+                        <img id="thread-avatar" src="" alt="" class="w-full h-full object-cover" onerror="this.src='/_static/img/avatar-placeholder.svg'">
+                    </div>
+                    <div class="font-semibold text-dark truncate" id="thread-name"></div>
+                </div>
+
+                <div id="thread-error" class="hidden mx-5 mt-4 p-4 rounded-xl border border-red-300 bg-red-50 text-red-600 text-sm"></div>
+
+                <div id="thread-messages" class="thread-messages flex-1 overflow-y-auto p-4 space-y-3"></div>
+
+                <div class="p-4 border-t border-border shrink-0">
+                    <div class="flex gap-2 items-end">
+                        <textarea id="thread-input" placeholder="Type a message..." rows="1"
+                            class="flex-1 px-4 py-3 rounded-xl border border-border bg-white text-dark text-[0.95rem] outline-none transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary/10 placeholder:text-gray/50 resize-none min-h-[2.5rem] max-h-32"></textarea>
+                        <button id="thread-send" class="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center hover:bg-hover transition-colors shrink-0 disabled:opacity-40 disabled:pointer-events-none">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Placeholder when no conversation selected (desktop only) -->
+            <div id="mail-placeholder" class="hidden flex-col flex-1 items-center justify-center text-gray/30">
+                <div class="w-24 h-24 rounded-full bg-primary/5 flex items-center justify-center mb-5">
+                    <i data-lucide="message-circle" class="w-12 h-12 text-gray/20"></i>
+                </div>
+                <p class="text-lg font-medium text-gray/40">Select a conversation</p>
+                <p class="text-sm mt-1 text-gray/30">Choose from the list on the left</p>
+            </div>
+
+        </div>
+    </div>
+</main>
+
+<Footer />
+
+<script>
+    import { show, hide, formatDateRelative, formatTime } from '../lib/dom.js';
+    import { apiFetch, apiPost } from '../lib/api.js';
+    import u from 'umbrellajs';
+
+    let conversations = [];
+    let selected = null;
+
+    const isDesktop = () => window.innerWidth >= 1024;
+
+    function renderRows() {
+        u('#mail-rows').html(conversations.map(c => {
+            const name = c.first_name || c.username;
+            const unread = c.is_unread || c.needs_reply;
+            const active = selected && selected.profile_id === c.profile_id;
+            return '<div class="conv-row flex items-center gap-3 px-5 py-3 cursor-pointer transition-colors hover:bg-primary/[0.03] border-b border-border/50 ' + (active ? 'bg-primary/[0.06]' : '') + '" data-uid="' + c.profile_id + '">' +
+                '<div class="w-12 h-12 rounded-full overflow-hidden shrink-0">' +
+                    '<img src="' + (c.avatar_url || '/_static/img/avatar-placeholder.svg') + '" alt="' + c.username + '" class="w-full h-full object-cover" onerror="this.src=\'/_static/img/avatar-placeholder.svg\'">' +
+                '</div>' +
+                '<div class="flex-1 min-w-0">' +
+                    '<div class="flex items-center gap-1">' +
+                        '<span class="font-semibold truncate text-sm ' + (unread ? 'text-dark' : 'text-gray') + '">' + name + '</span>' +
+                        (c.needs_reply ? '<span class="w-2 h-2 rounded-full bg-red-400 shrink-0"></span>' : '') +
+                        (c.is_unread ? '<span class="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-semibold shrink-0">New</span>' : '') +
+                    '</div>' +
+                    '<div class="text-xs text-gray truncate">' + (c.last_message || 'No messages') + '</div>' +
+                '</div>' +
+                '<div class="text-xs text-gray/50 shrink-0">' + formatDateRelative(c.last_date) + '</div>' +
+                '<button class="conv-trash opacity-0 transition-opacity w-8 h-8 rounded-full flex items-center justify-center text-gray/40 hover:text-red-500 hover:bg-red-50 shrink-0" data-trash="' + c.profile_id + '" title="Supprimer">' +
+                    '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">' +
+                        '<path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>' +
+                    '</svg>' +
+                '</button>' +
+            '</div>';
+        }).join(''));
+    }
+
+    function renderThread() {
+        const c = selected;
+        u('#thread-avatar').attr('src', c.avatar_url || '/_static/img/avatar-placeholder.svg').attr('alt', c.username);
+        u('#thread-name').text(c.first_name || c.username);
+
+        if (!c.messages || c.messages.length === 0) {
+            u('#thread-messages').html('<div class="text-center text-gray/40 py-8"><p>No messages yet</p></div>');
+            return;
+        }
+
+        u('#thread-messages').html(c.messages.map(msg => {
+            const align = msg.is_mine ? 'justify-end' : 'justify-start';
+            const bubble = msg.is_mine
+                ? 'bg-primary text-white'
+                : 'bg-[#F7F0EC] text-dark';
+            const timeColor = msg.is_mine ? 'text-white/60' : 'text-gray/50';
+            const read = msg.is_mine ? (msg.is_read ? ' <span class="ml-1">&#x2713;&#x2713;</span>' : ' <span class="ml-1">&#x2713;</span>') : '';
+            return '<div class="flex ' + align + '">' +
+                '<div class="max-w-[80%] px-4 py-2.5 rounded-2xl ' + bubble + '">' +
+                    '<p class="whitespace-pre-wrap break-words text-sm">' + msg.message + '</p>' +
+                    '<div class="text-xs mt-1 ' + timeColor + '">' + formatTime(msg.send_date) + read + '</div>' +
+                '</div>' +
+            '</div>';
+        }).join(''));
+
+        requestAnimationFrame(() => {
+            const el = u('#thread-messages').first();
+            if (el) el.scrollTop = el.scrollHeight;
+        });
+    }
+
+    function showThread() {
+        u('#mail-list').addClass('max-lg:hidden');
+        u('#mail-thread').removeClass('hidden').addClass('flex');
+        hide('mail-placeholder');
+    }
+
+    function hideThread() {
+        u('#mail-thread').addClass('hidden').removeClass('flex');
+        u('#mail-list').removeClass('max-lg:hidden');
+        if (isDesktop() && !selected) {
+            show('mail-placeholder');
+        }
+    }
+
+    async function loadConversations() {
+        show('mail-skeleton');
+        hide('mail-empty');
+        hide('mail-error');
+        u('#mail-rows').html('');
+
+        try {
+            const data = await apiFetch('/oauth2/mail/conversations');
+            if (!data) return;
+            conversations = data.data || [];
+            hide('mail-skeleton');
+            if (conversations.length === 0) {
+                show('mail-empty');
+            } else {
+                renderRows();
+            }
+        } catch (e) {
+            u('#mail-error').text('Network error.');
+            show('mail-error');
+            hide('mail-skeleton');
+        }
+    }
+
+    async function fetchUnread() {
+        try {
+            const data = await apiFetch('/oauth2/mail/unread-count');
+            if (data) {
+                const count = data.count || 0;
+                if (count > 0) {
+                    u('#mail-unread').text(count);
+                    show('mail-unread');
+                } else {
+                    hide('mail-unread');
+                }
+            }
+        } catch (_) {}
+    }
+
+    async function openThread(userId) {
+        selected = null;
+        renderRows();
+
+        u('#thread-messages').html('<div class="flex items-center justify-center h-full text-gray/40"><div class="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin"></div></div>');
+        hide('thread-error');
+        u('#thread-input').first().value = '';
+        showThread();
+
+        try {
+            const data = await apiFetch('/oauth2/mail/conversation/' + userId);
+            if (!data) return;
+            selected = data.data;
+            renderThread();
+            renderRows();
+            fetchUnread();
+        } catch (err) {
+            u('#thread-error').text('Network error.');
+            show('thread-error');
+        }
+    }
+
+    function backToList() {
+        selected = null;
+        hideThread();
+        renderRows();
+        loadConversations();
+    }
+
+    async function sendReply() {
+        const text = u('#thread-input').first().value.trim();
+        if (!text || !selected) return;
+
+        u('#thread-send').attr('disabled', true);
+        hide('thread-error');
+
+        try {
+            const data = await apiPost('/oauth2/mail/compose', {
+                recipient: selected.username,
+                title: selected.first_name || selected.username,
+                message: text
+            });
+            if (!data) {
+                u('#thread-send').attr('disabled', false);
+                return;
+            }
+            u('#thread-input').first().value = '';
+            await openThread(selected.profile_id);
+            loadConversations();
+        } catch (err) {
+            u('#thread-error').text(err.message || 'Network error.');
+            show('thread-error');
+        }
+        u('#thread-send').attr('disabled', false);
+    }
+
+    async function trashConv(userId) {
+        try {
+            const conv = conversations.find(c => c.profile_id === userId);
+            if (conv && conv.last_message_id) {
+                await apiFetch('/oauth2/mail/' + conv.last_message_id + '/trash', { method: 'POST' });
+            }
+            if (selected && selected.profile_id === userId) {
+                backToList();
+            } else {
+                loadConversations();
+            }
+            fetchUnread();
+        } catch (_) {}
+    }
+
+    function onHashChange() {
+        const hash = (location.hash || '').replace('#', '');
+        if (hash.startsWith('user/')) {
+            const uid = parseInt(hash.replace('user/', ''), 10);
+            if (uid > 0 && (!selected || selected.profile_id !== uid)) {
+                openThread(uid);
+            }
+        } else if (!hash || hash === 'inbox') {
+            if (selected) backToList();
+        }
+    }
+
+    u('#mail-rows').on('click', '[data-trash]', function(e) {
+        e.stopPropagation();
+        trashConv(parseInt(e.target.closest('[data-trash]').dataset.trash, 10));
+    });
+
+    u('#mail-rows').on('click', '[data-uid]', function(e) {
+        const row = e.target.closest('[data-uid]');
+        if (row && !e.target.closest('[data-trash]')) {
+            location.hash = 'user/' + row.dataset.uid;
+        }
+    });
+
+    u('#mail-rows').on('mouseenter', '.conv-row', function(e) {
+        const trash = e.target.closest('.conv-row')?.querySelector('.conv-trash');
+        if (trash) trash.classList.remove('opacity-0');
+    }, true);
+
+    u('#mail-rows').on('mouseleave', '.conv-row', function(e) {
+        const trash = e.target.closest('.conv-row')?.querySelector('.conv-trash');
+        if (trash) trash.classList.add('opacity-0');
+    }, true);
+
+    u('#thread-back').on('click', backToList);
+    u('#thread-send').on('click', sendReply);
+    u('#thread-input').on('keydown', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendReply(); }
+    });
+
+    u('#thread-input').on('input', function() {
+        this.style.height = 'auto';
+        this.style.height = Math.min(this.scrollHeight, 128) + 'px';
+    });
+
+    window.addEventListener('hashchange', onHashChange);
+
+    loadConversations();
+    fetchUnread();
+    onHashChange();
+
+    const hash = (location.hash || '').replace('#', '');
+    if (isDesktop() && !selected && !hash.startsWith('user/')) {
+        show('mail-placeholder');
+    }
+</script>
+</BaseLayout>
