@@ -200,13 +200,15 @@ class ForumController extends MainController
 
         $aMessages = [];
         foreach ($oMessages as $oMsg) {
+            $sUsername = $oMsg->username ?? '';
             $aMessages[] = [
                 'messageId' => (int) $oMsg->messageId,
                 'message' => $oMsg->message,
                 'profileId' => (int) $oMsg->profileId,
-                'username' => $oMsg->username ?? '',
+                'username' => $sUsername,
                 'firstName' => $oMsg->firstName ?? '',
                 'sex' => $oMsg->sex ?? '',
+                'avatar_uri' => '/data/system/modules/user/avatar/img/' . rawurlencode($sUsername) . '/a.png',
                 'createdDate' => $oMsg->createdDate,
                 'updatedDate' => $oMsg->updatedDate,
             ];

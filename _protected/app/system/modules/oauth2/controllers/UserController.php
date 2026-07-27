@@ -48,7 +48,6 @@ class UserController extends MainController
                 'sex' => $oUser->sex,
                 'match_sex' => $oUser->matchSex,
                 'avatar' => $oUser->avatar,
-                'avatar_uri' => '/oauth2/user/avatar/' . urlencode($oUser->username),
                 'country' => $oUser->country ?? '',
                 'city' => $oUser->city ?? '',
                 'description' => $oUser->description ?? '',
@@ -126,7 +125,6 @@ class UserController extends MainController
                 'last_name' => $oUser->lastName,
                 'sex' => $oUser->sex,
                 'avatar' => $oUser->avatar,
-                'avatar_uri' => '/oauth2/user/avatar/' . urlencode($oUser->username),
                 'country' => $oUser->country ?? '',
                 'city' => $oUser->city ?? '',
                 'description' => $oUser->description ?? '',
@@ -513,37 +511,6 @@ class UserController extends MainController
             'avatar_url' => $sAvatarUrl,
             'approved' => (int) ($oUser->approvedAvatar ?? 0),
         ]);
-    }
-
-    /**
-     * GET /oauth2/user/avatar/{username}
-     * Serve the user's stored avatar image, or a generic SVG placeholder if none exists.
-     */
-    public function avatar(): void
-    {
-        $sUsername = $this->httpRequest->get('username', 'string');
-
-        if (empty($sUsername)) {
-            http_response_code(400);
-            exit;
-        }
-
-        $sAvatarDir = PH7_PATH_PUBLIC_DATA_SYS_MOD . 'user/avatar/img/' . $sUsername . '/';
-
-        if (is_dir($sAvatarDir) && ($aFiles = glob($sAvatarDir . '*.{jpg,jpeg,png,gif,webp}', GLOB_BRACE)) && !empty($aFiles)) {
-            $sFile = $aFiles[0];
-            $sExt = strtolower(pathinfo($sFile, PATHINFO_EXTENSION));
-            $aMimeMap = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'gif' => 'image/gif', 'webp' => 'image/webp'];
-            header('Content-Type: ' . ($aMimeMap[$sExt] ?? 'image/jpeg'));
-            header('Cache-Control: public, max-age=31536000, immutable');
-            readfile($sFile);
-            exit;
-        }
-
-        http_response_code(200);
-        header('Content-Type: image/svg+xml');
-        echo '<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150" viewBox="0 0 150 150"><rect fill="#e5e7eb" width="150" height="150"/><circle fill="#9ca3af" cx="75" cy="50" r="20"/><ellipse fill="#9ca3af" cx="75" cy="110" rx="40" ry="25"/></svg>';
-        exit;
     }
 
     public function randomavatar(): void
