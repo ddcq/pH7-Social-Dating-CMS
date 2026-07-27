@@ -81,7 +81,7 @@ const { topicId } = Astro.params;
         return Math.floor(diff/86400) + 'j';
     }
     function avatarUrl(username) {
-        return '/data/system/modules/user/avatar/img/' + encodeURIComponent(username) + '/a.png';
+        return '/oauth2/user/avatar/' + encodeURIComponent(username);
     }
 
     window.submitReply = function() {

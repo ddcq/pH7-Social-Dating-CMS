@@ -513,6 +513,70 @@ class UserController extends MainController
         ]);
     }
 
+    /**
+     * GET /oauth2/user/avatar/{username}
+     * Serve the user's stored avatar image, falling back to a random avatar.
+     */
+    public function avatar(): void
+    {
+        $sUsername = $this->httpRequest->get('username', 'string');
+
+        if (empty($sUsername)) {
+            http_response_code(400);
+            exit;
+        }
+
+        $sAvatarDir = PH7_PATH_ROOT . '_protected/data/system/modules/user/avatar/img/' . $sUsername . '/';
+
+        if (is_dir($sAvatarDir) && ($aFiles = glob($sAvatarDir . '*.{jpg,jpeg,png,gif,webp}', GLOB_BRACE)) && !empty($aFiles)) {
+            $sFile = $aFiles[0];
+            $sExt = strtolower(pathinfo($sFile, PATHINFO_EXTENSION));
+            $aMimeMap = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'gif' => 'image/gif', 'webp' => 'image/webp'];
+            header('Content-Type: ' . ($aMimeMap[$sExt] ?? 'image/jpeg'));
+            header('Cache-Control: public, max-age=31536000, immutable');
+            readfile($sFile);
+            exit;
+        }
+
+        // Fall back to random avatar — reuse existing randomavatar logic inline
+        $sDir = PH7_PATH_ROOT . '_protected/data/cache/random-avatars/';
+        if (!is_dir($sDir)) {
+            @mkdir($sDir, 0755, true);
+        }
+
+        $sHash = md5('avatar_' . $sUsername);
+        $sFile = $sDir . $sHash . '.jpg';
+
+        if (!file_exists($sFile)) {
+            $rCh = curl_init('https://thispersondoesnotexist.com/');
+            curl_setopt_array($rCh, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_FOLLOWLOCATION => true,
+                CURLOPT_TIMEOUT => 8,
+                CURLOPT_USERAGENT => 'Mozilla/5.0 (compatible; pH7Builder)',
+            ]);
+            $sImg = curl_exec($rCh);
+            $iCode = curl_getinfo($rCh, CURLINFO_HTTP_CODE);
+            curl_close($rCh);
+
+            if ($iCode === 200 && !empty($sImg)) {
+                file_put_contents($sFile, $sImg);
+            }
+        }
+
+        if (file_exists($sFile)) {
+            header('Content-Type: image/jpeg');
+            header('Cache-Control: public, max-age=31536000, immutable');
+        } else {
+            header('Content-Type: image/svg+xml');
+            echo '<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150" viewBox="0 0 150 150"><rect fill="#e5e7eb" width="150" height="150"/><circle fill="#9ca3af" cx="75" cy="50" r="20"/><ellipse fill="#9ca3af" cx="75" cy="110" rx="40" ry="25"/></svg>';
+            exit;
+        }
+
+        readfile($sFile);
+        exit;
+    }
+
     public function randomavatar(): void
     {
         $sUsername = $this->httpRequest->get('username', 'string');
