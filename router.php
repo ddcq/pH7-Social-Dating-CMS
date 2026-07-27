@@ -64,12 +64,12 @@ if (preg_match('#^/new-profile/#', $uri)) {
 }
 
 // ── Avatar images ────────────────────────────────────────────
-if (preg_match('#/_protected/data/system/modules/user/avatar/#', $uri)) {
-    $file = $root . $uri;
-    if (file_exists($file)) {
+if (preg_match('#^/(?:_protected/)?data/system/modules/user/avatar/#', $uri)) {
+    $sAvatarFile = $root . '/_protected' . $uri;
+    if (file_exists($sAvatarFile)) {
         header('Content-Type: image/jpeg');
         header('Cache-Control: public, max-age=2592000');
-        readfile($file);
+        readfile($sAvatarFile);
         return true;
     }
     http_response_code(404);

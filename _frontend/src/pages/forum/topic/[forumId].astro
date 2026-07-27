@@ -88,7 +88,7 @@ const { forumId } = Astro.params;
     function hide(el) { if (el) el.classList.add('hidden'); }
 
     function avatarUrl(username) {
-        return '/api/user/random-avatar/' + (username || 'user');
+        return '/data/system/modules/user/avatar/img/' + encodeURIComponent(username) + '/a.png';
     }
 
     function timeAgo(dateStr) {
