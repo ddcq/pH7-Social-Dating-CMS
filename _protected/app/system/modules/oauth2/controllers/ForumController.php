@@ -65,8 +65,11 @@ class ForumController extends MainController
 
         if ($iCategoryId > 0) {
             $oForums = $this->oForumModel->getForumsByCategoryId($iCategoryId, $iOffset, $iLimit);
+            $oCategory = $this->oForumModel->getCategory($iCategoryId);
+            $sCategoryTitle = $oCategory ? $oCategory->title : '';
         } else {
             $oForums = $this->oForumModel->getForum(null, $iOffset, $iLimit);
+            $sCategoryTitle = '';
         }
 
         $aResult = [];
@@ -92,6 +95,7 @@ class ForumController extends MainController
             'total_pages' => $iTotalPages,
             'current_page' => $iPage,
             'per_page' => $iLimit,
+            'categoryTitle' => $sCategoryTitle,
         ]);
     }
 

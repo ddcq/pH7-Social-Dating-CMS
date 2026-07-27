@@ -129,6 +129,7 @@ const { categoryId } = Astro.params;
             .then(function(d) {
                 hide(skelEl);
                 if (!d || d.status !== 'success') { document.getElementById('topics-error-msg').textContent = d.message || 'Erreur'; show(errEl); return; }
+                if (d.categoryTitle) { titleEl.textContent = d.categoryTitle; }
                 if (!d.forums || d.forums.length === 0) { show(emptyEl); return; }
                 listEl.innerHTML = d.forums.map(function(f) {
                     return '<a href="/forum/' + f.forumId + '" class="block bg-white rounded-2xl shadow-premium p-5 hover:shadow-premium-lg transition-shadow no-underline group">' +
