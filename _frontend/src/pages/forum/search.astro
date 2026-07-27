@@ -78,7 +78,7 @@ import '../../css/main.css';
                 if (!d || d.status !== 'success') { document.getElementById('search-error-msg').textContent = d.message || 'Erreur'; show(errEl); hide(resEl); return; }
                 if (!d.topics || d.topics.length === 0) { show(emptyEl); hide(resEl); return; }
                 resEl.innerHTML = d.topics.map(function(t) {
-                    return '<a href="/forum/topic/' + t.topicId + '" class="block bg-white rounded-2xl shadow-premium p-5 hover:shadow-premium-lg transition-shadow no-underline group">' +
+                    return '<a href="/forum/thread/' + t.topicId + '" class="block bg-white rounded-2xl shadow-premium p-5 hover:shadow-premium-lg transition-shadow no-underline group">' +
                         '<h3 class="font-semibold text-dark group-hover:text-primary transition-colors">' + esc(t.title) + '</h3>' +
                         '<p class="text-xs text-gray mt-1">' + esc(t.forumName) + ' · ' + esc(t.username) + ' · ' + timeAgo(t.createdDate) + '</p>' +
                     '</a>';

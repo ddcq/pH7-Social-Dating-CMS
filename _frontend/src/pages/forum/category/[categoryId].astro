@@ -132,7 +132,7 @@ const { categoryId } = Astro.params;
                 if (d.categoryTitle) { titleEl.textContent = d.categoryTitle; }
                 if (!d.forums || d.forums.length === 0) { show(emptyEl); return; }
                 listEl.innerHTML = d.forums.map(function(f) {
-                    return '<a href="/forum/' + f.forumId + '" class="block bg-white rounded-2xl shadow-premium p-5 hover:shadow-premium-lg transition-shadow no-underline group">' +
+                    return '<a href="/forum/topic/' + f.forumId + '" class="block bg-white rounded-2xl shadow-premium p-5 hover:shadow-premium-lg transition-shadow no-underline group">' +
                         '<div class="flex items-center justify-between gap-4">' +
                             '<div class="flex-1 min-w-0">' +
                                 '<h3 class="font-semibold text-dark group-hover:text-primary transition-colors truncate">' + esc(f.name) + '</h3>' +
