@@ -515,7 +515,7 @@ class UserController extends MainController
 
     /**
      * GET /oauth2/user/avatar/{username}
-     * Serve the user's stored avatar image, falling back to a random avatar.
+     * Serve the user's stored avatar image, or a generic SVG placeholder if none exists.
      */
     public function avatar(): void
     {
@@ -526,19 +526,16 @@ class UserController extends MainController
             exit;
         }
 
-        $sAvatarDir = PH7_PATH_PROTECTED . 'data/system/modules/user/avatar/img/' . $sUsername . '/';
+        $sAvatarDir = PH7_PATH_PUBLIC_DATA_SYS_MOD . 'user/avatar/img/' . $sUsername . '/';
 
-        if (is_dir($sAvatarDir)) {
-            $aFiles = glob($sAvatarDir . '*.{jpg,jpeg,png,gif,webp}', GLOB_BRACE);
-            if (!empty($aFiles)) {
-                $sFile = $aFiles[0];
-                $sExt = strtolower(pathinfo($sFile, PATHINFO_EXTENSION));
-                $aMimeMap = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'gif' => 'image/gif', 'webp' => 'image/webp'];
-                header('Content-Type: ' . ($aMimeMap[$sExt] ?? 'image/jpeg'));
-                header('Cache-Control: public, max-age=31536000, immutable');
-                readfile($sFile);
-                exit;
-            }
+        if (is_dir($sAvatarDir) && ($aFiles = glob($sAvatarDir . '*.{jpg,jpeg,png,gif,webp}', GLOB_BRACE)) && !empty($aFiles)) {
+            $sFile = $aFiles[0];
+            $sExt = strtolower(pathinfo($sFile, PATHINFO_EXTENSION));
+            $aMimeMap = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'gif' => 'image/gif', 'webp' => 'image/webp'];
+            header('Content-Type: ' . ($aMimeMap[$sExt] ?? 'image/jpeg'));
+            header('Cache-Control: public, max-age=31536000, immutable');
+            readfile($sFile);
+            exit;
         }
 
         http_response_code(200);
