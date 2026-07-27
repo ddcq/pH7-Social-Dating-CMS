@@ -557,7 +557,6 @@ class UserController extends MainController
             ]);
             $sImg = curl_exec($rCh);
             $iCode = curl_getinfo($rCh, CURLINFO_HTTP_CODE);
-            curl_close($rCh);
 
             if ($iCode === 200 && !empty($sImg)) {
                 file_put_contents($sFile, $sImg);
@@ -605,7 +604,6 @@ class UserController extends MainController
             ]);
             $sImg = curl_exec($rCh);
             $iCode = curl_getinfo($rCh, CURLINFO_HTTP_CODE);
-            curl_close($rCh);
 
             if ($iCode === 200 && !empty($sImg)) {
                 file_put_contents($sFile, $sImg);
