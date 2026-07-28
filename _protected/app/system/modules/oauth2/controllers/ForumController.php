@@ -201,6 +201,7 @@ class ForumController extends MainController
         $aMessages = [];
         foreach ($oMessages as $oMsg) {
             $sUsername = $oMsg->username ?? '';
+            $sAvatar = ($oMsg->avatar ?? '') && ($oMsg->approvedAvatar ?? 0) ? $oMsg->avatar : '';
             $aMessages[] = [
                 'messageId' => (int) $oMsg->messageId,
                 'message' => $oMsg->message,
@@ -208,7 +209,9 @@ class ForumController extends MainController
                 'username' => $sUsername,
                 'firstName' => $oMsg->firstName ?? '',
                 'sex' => $oMsg->sex ?? '',
-                'avatar_uri' => '/data/system/modules/user/avatar/img/' . rawurlencode($sUsername) . '/a.png',
+                'avatar_uri' => $sAvatar
+                    ? '/data/system/modules/user/avatar/img/' . rawurlencode($sUsername) . '/' . $sAvatar
+                    : '/data/system/modules/user/avatar/img/' . rawurlencode($sUsername) . '/a.png',
                 'createdDate' => $oMsg->createdDate,
                 'updatedDate' => $oMsg->updatedDate,
             ];

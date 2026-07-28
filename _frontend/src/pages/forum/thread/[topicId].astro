@@ -117,7 +117,7 @@ const { topicId } = Astro.params;
                 d.messages.forEach(function(m) {
                     html += '<div class="bg-white rounded-2xl shadow-premium p-5 sm:p-6">' +
                         '<div class="flex items-center gap-3 mb-3">' +
-                            '<img src="' + avatarUrl(m.username) + '" alt="" class="w-10 h-10 rounded-full object-cover bg-border">' +
+                            '<img src="' + (m.avatar_uri || avatarUrl(m.username)) + '" alt="" class="w-10 h-10 rounded-full object-cover bg-border">' +
                             '<div>' +
                                 '<a href="/profile-view/' + m.profileId + '" class="font-semibold text-dark text-sm hover:text-primary transition-colors no-underline">' + esc(m.username) + '</a>' +
                                 '<p class="text-xs text-gray">' + timeAgo(m.createdDate) + '</p>' +
